@@ -1,0 +1,61 @@
+@startuml
+!pragma teoz true
+skinparam backgroundColor white
+skinparam defaultFontName Malgun Gothic
+skinparam sequenceMessageAlign center
+skinparam sequenceArrowColor black
+skinparam sequenceLifeLineBorderColor black
+skinparam sequenceLifeLineBackgroundColor white
+skinparam sequenceParticipantBorderColor black
+skinparam sequenceParticipantBackgroundColor white
+skinparam sequenceActorBorderColor black
+skinparam sequenceActorBackgroundColor white
+skinparam shadowing false
+title 모바일 로그인과 보호 API 호출 — 현재 개인 구현
+actor "모바일 사용자" as User
+participant "React 화면" as UI
+participant "JWT 로그인 필터" as Login
+participant "인증 관리자" as Auth
+participant "JWT 검증 필터" as Verify
+participant "인가 처리" as Gate
+participant "온실 API" as API
+database "MariaDB" as DB
+
+User -> UI : 아이디·비밀번호 입력
+UI -> Login : POST /api/auth/login (JSON)
+Login -> Auth : 사용자 인증 요청
+Auth -> DB : 회원 조회 및 비밀번호 확인에 필요한 정보
+DB --> Auth : 회원 정보
+alt 인증 성공
+  Auth --> Login : 인증 결과
+  Login --> UI : 200 + Authorization: Bearer JWT
+  note over UI : 토큰은 현재 메모리에 저장\n새로고침하면 재로그인
+  User -> UI : 온실 목록 조회
+  UI -> Verify : GET /api/greenhouses/page\nAuthorization: Bearer JWT
+  Verify -> Verify : 서명·만료 검증
+  alt 서명과 만료가 유효함
+    Verify -> DB : 활성 회원 조회
+    DB --> Verify : 회원 정보 또는 없음
+    alt 활성 회원 존재
+      Verify -> Gate : 인증 정보 설정 후 필터 체인 진행
+      Gate -> API : 인증된 요청 전달
+      API -> DB : 로그인 회원의 온실 목록 조회
+      DB --> API : 목록과 페이지 정보
+      API --> Gate : 200 + JSON
+      Gate --> Verify : 응답 전달
+      Verify --> UI : 200 + JSON
+    else 활성 회원 없음
+      Verify -> Gate : 인증 없이 필터 체인 진행
+      Gate --> Verify : 401 Unauthorized
+      Verify --> UI : 401 Unauthorized
+    end
+  else 토큰 누락·오류·만료
+    Verify -> Gate : 인증 없이 필터 체인 진행
+    Gate --> Verify : 401 Unauthorized
+    Verify --> UI : 401 Unauthorized
+  end
+else 인증 실패
+  Auth --> Login : 인증 실패
+  Login --> UI : 401 Unauthorized
+end
+@enduml

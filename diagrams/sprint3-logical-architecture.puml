@@ -1,0 +1,42 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Malgun Gothic
+skinparam componentStyle rectangle
+skinparam shadowing false
+skinparam ArrowColor black
+skinparam componentBorderColor black
+skinparam componentBackgroundColor white
+skinparam databaseBorderColor black
+skinparam databaseBackgroundColor white
+top to bottom direction
+title 3차 개인 작업 논리 아키텍처 — PC 유지 방식 미확정
+
+actor "PC 사용자" as PCUser
+actor "모바일 사용자" as MobileUser
+component "기존 PC 화면\nThymeleaf · 세션" as PC
+component "모바일 화면\nReact · TypeScript" as Mobile #E6F2FF
+component "PC 연계 경계\n제공·인증 방식 미확정" as Bridge #E6F2FF
+component "개인 API 서버\nSpring Boot · JWT" as API #E6F2FF
+database "개인 로컬 MariaDB\n테스트 데이터" as DB
+component "환경기준 외부 API\n제공자·계약 미확정" as External #E6F2FF
+
+PCUser --> PC : 화면 이용
+MobileUser --> Mobile : 화면 이용
+PC ..> Bridge : 연계 방식 검토
+Bridge ..> API : 계약·인증 미확정
+Mobile --> API : REST + JWT\n개발 /api 프록시 · 운영 TLS 검토
+API --> DB : MyBatis / SQL
+API ..> External : 연계 후보
+note bottom of PC
+  원본 화면을 참고 보관 중.
+  개인 프로젝트에서 제공되지 않음.
+end note
+note bottom of External
+  저장된 품목·품종 매핑, API 호출·
+  오류·캐시 정책은 검토 단계.
+end note
+note bottom of DB
+  PC 데이터 연계·공유 DB 여부 미확정.
+  팀 AWS DB와 별개인 개발용 기준.
+end note
+@enduml
