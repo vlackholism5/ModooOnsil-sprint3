@@ -2,9 +2,7 @@ name: ModooOnsil CI
 
 on:
   pull_request:
-    branches: [dev, master]
   push:
-    branches: [dev, master]
   workflow_dispatch:
 
 concurrency:
@@ -25,6 +23,11 @@ jobs:
       DB_URL: jdbc:mariadb://127.0.0.1:3306/modooonsil_ci
       DB_USERNAME: modooonsil_ci
       DB_PASSWORD: ci-only-password
+      JWT_SECRET_KEY: ci-only-non-production-test-signing-key
+
+    defaults:
+      run:
+        working-directory: backend
 
     steps:
       - name: Checkout
@@ -52,81 +55,24 @@ jobs:
           GRANT SELECT, INSERT, UPDATE, DELETE ON modooonsil_ci.*
             TO 'modooonsil_ci'@'127.0.0.1';
           SQL
-          sudo mariadb --default-character-set=utf8mb4 modooonsil_ci < .github/sql/schema.sql
-          sudo mariadb --default-character-set=utf8mb4 modooonsil_ci < .github/sql/fixtures.sql
+          sudo mariadb --default-character-set=utf8mb4 modooonsil_ci < ../.github/sql/schema.sql
+          sudo mariadb --default-character-set=utf8mb4 modooonsil_ci < ../.github/sql/fixtures.sql
 
       - name: Build and run tests
         run: bash ./gradlew build
-      - name: Deploy verified JAR to EC2
-        if: >-
-          ${{
-            success() &&
-            github.ref == 'refs/heads/master' &&
-            (github.event_name == 'push' || github.event_name == 'workflow_dispatch')
-          }}
-        env:
-          AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
-          AWS_SECRET_ACCESS_KEY: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
-          AWS_DEFAULT_REGION: ap-southeast-2
-          DEPLOY_BUCKET: modooonsil-dev-artifacts
-          EC2_INSTANCE_ID: i-0b4aaec86d73719fc
-        run: |
-          set -euo pipefail
 
-          jar="build/libs/ModooOnsil-0.0.1-SNAPSHOT.jar"
-          s3_uri="s3://${DEPLOY_BUCKET}/dev/${GITHUB_SHA}-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}/modooonsil.jar"
-          aws s3 cp "$jar" "$s3_uri"
-
-          {
-            printf 's3_uri=%q\n' "$s3_uri"
-            cat <<'REMOTE'
-          set -eu
-
-          live_jar=/home/ec2-user/modooonsil.jar
-          work_dir=$(mktemp -d /home/ec2-user/.deploy.XXXXXX)
-          trap 'rm -rf -- "$work_dir"' EXIT
-
-          aws s3 cp "$s3_uri" "$work_dir/download.jar" --region ap-southeast-2
-          cp -p "$live_jar" "$work_dir/previous.jar"
-          install -o ec2-user -m 0644 "$work_dir/download.jar" "$work_dir/new.jar"
-          mv -f "$work_dir/new.jar" "$live_jar"
-
-          if systemctl restart modooonsil; then
-            for attempt in $(seq 1 15); do
-              status=$(curl -s --max-time 2 -o /dev/null -w '%{http_code}' \
-                http://127.0.0.1/signup || true)
-              if [ "$status" = "200" ]; then
-                echo "ModooOnsil deployment succeeded"
-                exit 0
-              fi
-              sleep 2
-            done
-          fi
-
-          echo "Deployment failed. Restoring previous JAR." >&2
-          mv -f "$work_dir/previous.jar" "$live_jar"
-          systemctl restart modooonsil
-          exit 1
-          REMOTE
-          } > deploy-command.sh
-
-          jq -Rs '{commands: [.], executionTimeout: ["80"]}' \
-            deploy-command.sh > ssm-parameters.json
-
-          command_id=$(aws ssm send-command \
-            --document-name AWS-RunShellScript \
-            --instance-ids "$EC2_INSTANCE_ID" \
-            --parameters file://ssm-parameters.json \
-            --query 'Command.CommandId' --output text)
-
-          wait_status=0
-          aws ssm wait command-executed \
-            --command-id "$command_id" \
-            --instance-id "$EC2_INSTANCE_ID" || wait_status=$?
-
-          aws ssm get-command-invocation \
-            --command-id "$command_id" \
-            --instance-id "$EC2_INSTANCE_ID" \
-            --query '{Status:Status,Output:StandardOutputContent,Error:StandardErrorContent}'
-
-          exit "$wait_status"
+  frontend:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: frontend
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm ci
+      - run: npm run lint
+      - run: npm run build

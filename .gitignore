@@ -37,3 +37,9 @@ out/
 .vscode/
 
 .env
+
+# Frontend dependencies and build output
+node_modules/
+dist/
+.env.local
+.env.*.local
