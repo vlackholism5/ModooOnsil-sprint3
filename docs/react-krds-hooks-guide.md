@@ -4,6 +4,74 @@
 
 기존 PC는 KRDS 정적 CSS/JS를 오버라이드했고 원본은 `legacy-ui/src/main/resources/static/vendor/krds`에 보관되어 있다. 현재 모바일 React는 자체 `frontend/src/index.css`를 쓰며 KRDS를 아직 연결하지 않았다. 기존 CSS가 새 React에 자동 적용된다고 가정하지 않는다. 적용 전에 기존 자산의 버전·라이선스·범위와 모바일 디자인/UI 명세를 확인한다.
 
+## 공공 서비스의 KRDS를 React에서 쓰는 방법
+
+[KRDS 공식 개발자 가이드](https://www.krds.go.kr/html/site/outline/outline_03.html)는 HTML/CSS/JavaScript로 구성된 HTML Component Kit과 React/Vue 설치 안내를 제공한다. React 사용법과 컴포넌트별 속성은 [공식 React Storybook](https://www.krds.go.kr/storybook/react/)에서 확인한다. 시스템 적용 자체가 접근성이나 공공 서비스 심사 통과를 보장하지 않으므로 실제 UI·키보드·화면 확대·대비를 별도로 검증한다. 공공기관 공식 표시나 로고는 사용 자격과 가이드를 확인하고 임의로 표시하지 않는다.
+
+### 선택지 A: `krds-react` 컴포넌트 활용 — 모바일 시범 적용 후보
+
+공식 가이드가 안내하는 패키지다. 2026-12-18 확인한 npm `krds-react`는 1.1.1이며 React 및 React DOM peer dependency가 `>=18.2.0`이다. 현재 프로젝트의 설치 React 버전과의 동작·스타일 충돌은 실제 설치 후 검증해야 한다. `@krds-ui/core` 등 이름이 비슷한 커뮤니티 패키지와 같은 것으로 취급하지 않는다. 버전·라이선스·유지보수 상태를 적용 시점에 다시 확인한다.
+
+```powershell
+cd C:\Users\pv\Desktop\ModooOnsil-sprint3\frontend
+npm view krds-react version peerDependencies license
+npm install krds-react@1.1.1
+npm run lint
+npm run build
+```
+
+위 설치는 **적용을 결정했을 때 실행할 예시**이며, 이 문서 작성만으로 설치하지 않았다. 설치하면 `package.json`과 `package-lock.json`을 함께 검토·커밋한다. npm 설치 위치는 `frontend`다.
+
+npm 패키지의 1.1.1 README·타입 선언에서 확인한 불러오기 예시:
+
+```tsx
+// frontend/src/main.tsx: 프로젝트 CSS보다 먼저 라이브러리 CSS 적용
+import 'krds-react/dist/index.css'
+import './styles/krds-overrides.css'
+```
+
+```tsx
+import { Button } from 'krds-react'
+
+export function SearchButton() {
+  return <Button type="submit" variant="primary" size="medium">검색</Button>
+}
+```
+
+버튼은 폼 안에서만 `type="submit"`으로 사용한다. 컴포넌트별 필수 구조·속성·접근성은 해당 버전 Storybook과 타입 선언을 기준으로 확인한다. 위 코드는 안내용이며 현재 프로젝트에 설치하거나 빌드 검증하지 않았다. 기존 `index.css`의 전역 선택자·폰트·스타일과 라이브러리 CSS가 충돌할 수 있으므로 실제 import 순서와 범위를 정리한다. UI 자산·폰트·아이콘 라이선스도 따로 확인한다.
+
+### 선택지 B: 기존 HTML Component Kit의 스타일을 React에 적용
+
+[KRDS HTML Component Kit](https://github.com/KRDS-uiux/krds-uiux)은 `krds-uiux` 패키지와 HTML·CSS·JS 기반 리소스를 제공한다. 기존 PC의 `legacy-ui/.../vendor/krds`에는 CSS·폰트·JS가 있지만 버전과 원본의 변경 여부는 아직 확인되지 않았다. React 프로젝트로 필요한 스타일을 가져오려면 적용 버전·라이선스, CSS가 참조하는 폰트·아이콘·이미지 경로를 확인하고 모바일 빌드에서만 제공한다. KRDS 공식 가이드는 SCSS 경로 설정에 관한 별도 주의도 안내한다.
+
+HTML 예제를 JSX로 옮길 때 `class`는 `className`으로 바꾸고, 반복 항목에는 안정적인 `key`를 사용한다. HTML Kit의 **원본 JavaScript를 전역 실행해 React가 관리하는 DOM을 동시에 조작하지 않는다**. 펼침·필터·모달은 React 상태와 접근성 속성으로 처리하고, 외부 스크립트가 꼭 필요한 경우에만 생명주기 초기화·정리와 포커스 동작을 검증한다.
+
+### 프로젝트 오버라이드 방법
+
+원본 패키지나 `node_modules` 파일을 수정하지 않는다. KRDS 스타일 뒤에 프로젝트 CSS를 불러오고, 로그인·온실 화면 범위에 한정해 필요한 항목만 조정한다. 색상·크기 값을 바꿀 때는 KRDS의 실제 버전별 토큰명과 영향 범위를 먼저 확인한다. 다음은 프로젝트 자체 클래스 범위를 보여주는 예시로 KRDS 공식 토큰명은 아니다.
+
+```css
+/* frontend/src/styles/krds-overrides.css */
+.modoo-mobile .modoo-login-actions { margin-top: 1rem; }
+```
+
+새 React에 전역 KRDS CSS를 적용하더라도 기존 PC는 별도 화면·자산이므로 실제 배포 경계가 격리되어야 한다. 반대로 React 페이지 안에서는 CSS 리셋·폰트·컴포넌트 충돌이 있을 수 있어 로그인 버튼 하나부터 비교한다.
+
+## Thymeleaf → React·TypeScript + REST 이관
+
+| 기존 PC | 모바일 React 설계 |
+|---|---|
+| Thymeleaf 템플릿과 조각 `th:replace` | React Layout·Page·재사용 Component와 props |
+| 서버 모델 값 `th:text`, `th:attr` | API JSON을 TypeScript `interface`로 정의하고 상태를 JSX에 표시 |
+| 페이지 컨트롤러 반환 화면 | React Router 등 클라이언트 경로 후보. URL과 PC 공존 방식 결정 후 도입 |
+| 화면 JS의 DOM 직접 조작 | `useState`·이벤트, 필요 시 effect와 요청 취소 |
+| Spring 세션 폼 로그인 | 개인 API의 `POST /api/auth/login` JWT 헤더. PC 세션과의 호환은 별도 결정 |
+| 같은 서버의 `fetch` | 모바일에서 `/api` 요청, 개발 Vite 프록시, 운영 출처·CORS·TLS 별도 설계 |
+
+Node.js는 현재 **Vite 개발 서버, npm 의존성 설치, TypeScript 검사와 React 빌드**에 쓰인다. React는 브라우저에서 실행되며 Spring Boot가 REST API를 제공한다. 운영에서 Node 서버를 따로 둘지는 정적 호스팅·프록시·인증 설계에 따른 선택으로, 아직 확정되지 않았다. TypeScript 파일을 Spring이 직접 실행하는 구조도 아니다.
+
+한 화면을 기준으로 `UI 명세 → 응답·오류 계약 → types/interface → Layout·Page·Component 분리 → 상태/훅 → API 연결 → 모바일·접근성·오류 테스트`를 반복한다. 일지 임시저장과 알림은 화면 작업 전에 데이터 모델·권한·충돌·발생 주체를 확정한다. 현재 앱은 React Router와 axios가 없고 fetch를 사용하므로 필요한 시점에 설치·버전 확인 후 도입한다.
+
 ## CSS와 훅의 책임
 
 - **KRDS CSS:** 색상, 글꼴, 간격, 버튼/입력의 시각적 스타일을 제공한다. 공통 토큰과 필요한 CSS를 적용하고 컴포넌트에 의미 있는 `className`을 붙인다.
