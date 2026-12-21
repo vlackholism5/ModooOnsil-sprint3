@@ -1,0 +1,55 @@
+@startuml
+title 이슈 3 모바일 로그인 및 온실 조회 (현재 구현 검증 기준)
+skinparam backgroundColor white
+skinparam monochrome true
+skinparam shadowing false
+skinparam defaultFontName Malgun Gothic
+hide footbox
+actor "회원" as User
+participant "React UI" as UI
+participant "Spring Boot REST API" as API
+database "개인 테스트 DB" as DB
+
+User -> UI : 로그인 정보 입력 및 제출
+UI -> API : POST /api/auth/login
+API -> DB : 회원 인증 정보 조회
+DB --> API : 회원 조회 결과
+alt 유효한 인증 정보
+  API --> UI : 200, Authorization: Bearer JWT
+  UI -> UI : 토큰을 메모리 상태에 저장
+  UI -> API : GET /api/greenhouses/page?page=1\nAuthorization: Bearer JWT
+  API -> DB : 인증 회원의 온실 페이지 조회
+  DB --> API : 목록 및 전체 건수
+  API --> UI : 200, 페이지 응답
+  UI --> User : 목록 또는 빈 목록 표시
+  opt 검색 패널 최초 열기
+    User -> UI : 검색 조건 열기
+    UI -> API : GET /api/greenhouses\nAuthorization: Bearer JWT
+    API -> DB : 인증 회원의 전체 온실 조회
+    DB --> API : 전체 온실 목록
+    API --> UI : 200, 전체 온실 목록
+    UI -> UI : 선택지 생성 및 상태에 저장
+    UI --> User : 검색 선택지 표시
+  end
+  opt 검색 또는 페이지 변경
+    User -> UI : 조건 적용 또는 페이지 이동
+    UI -> API : GET /api/greenhouses/page?조건&페이지\nAuthorization: Bearer JWT
+    alt 인증 유효 및 조회 성공
+      API -> DB : 조건에 맞는 온실 페이지 조회
+      DB --> API : 결과
+      API --> UI : 200, 페이지 응답
+      UI --> User : 조회 결과 표시
+    else 인증 만료 (401)
+      API --> UI : 401
+      UI -> UI : 메모리 토큰 제거
+      UI --> User : 로그인 만료 안내
+    else 기타 조회 실패
+      API --> UI : 오류 응답
+      UI --> User : 오류 안내 및 다시 시도 제공
+    end
+  end
+else 인증 실패
+  API --> UI : 401
+  UI --> User : 로그인 오류 안내
+end
+@enduml
