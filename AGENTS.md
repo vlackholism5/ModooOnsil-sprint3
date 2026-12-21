@@ -2,7 +2,7 @@
 
 이 저장소는 개인 3차 스프린트 작업본이다. 시작 시 `git status --short`를 확인하고 기존 사용자 변경을 보존한다. origin은 개인 저장소, upstream은 팀 원본이다. 팀 저장소·공유 DB에 쓰지 않는다. 비밀값·개인정보를 기록하지 않는다.
 
-- [신규 참여자 안내](docs/onboarding.md) · [기획·설계·개발 규칙](docs/engineering-conventions.md) · [병렬 에이전트 협업](docs/agent-parallel-work.md)
+- [Git 규칙](docs/git-conventions.md) · [신규 참여자 안내](docs/onboarding.md) · [기획·설계·개발 규칙](docs/engineering-conventions.md) · [병렬 에이전트 협업](docs/agent-parallel-work.md)
 - [재배일지 요구사항·결정](docs/diary-draft-requirements.md) · [DB·API·이행 설계](docs/diary-draft-db-api-migration.md) · [하네스 조사](docs/harness-team-onboarding-research.md)
 - 작업 전 범위·사용자 요구·기존 코드·관련 명세와 미결정 사항을 확인한다. 추정과 확정을 구분하고 변경 영향이 있는 정책은 임의로 확정하지 않는다.
 - UI·API·DB의 계약과 권한을 확인한다. 관련 변경만 작게 적용하고 명시적 이유 없는 대규모 이동·형식 변경을 피한다.

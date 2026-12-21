@@ -43,3 +43,14 @@ node_modules/
 dist/
 .env.local
 .env.*.local
+
+### Claude Code (규칙 설정만 공유) ###
+.claude/*
+!.claude/workflow.json
+
+### Python 캐시 ###
+__pycache__/
+*.py[cod]
+
+### 생성 산출물 ###
+output/
