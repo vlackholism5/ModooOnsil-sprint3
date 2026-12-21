@@ -1,0 +1,47 @@
+name: 에이전트 작업
+description: 개인 스프린트의 작은 작업과 완료 기준을 정의합니다.
+body:
+  - type: dropdown
+    id: role
+    attributes:
+      label: 담당 역할 (생성 후 해당 role 라벨을 지정)
+      options:
+        - 기획·디자인 (role:planning-design)
+        - 프론트엔드 (role:frontend)
+        - 백엔드 (role:backend)
+        - QA·CI/CD (role:qa-cicd)
+    validations:
+      required: true
+  - type: textarea
+    id: goal
+    attributes:
+      label: 목적과 사용자 요구
+      description: 이 작업이 해결할 문제와 범위
+    validations:
+      required: true
+  - type: textarea
+    id: acceptance
+    attributes:
+      label: 완료 기준
+      description: 관찰 가능한 행동, 기대 결과와 필요한 검증
+    validations:
+      required: true
+  - type: textarea
+    id: dependencies
+    attributes:
+      label: 기준 명세와 의존성
+      description: 관련 이슈, 명세 경로, 기준 커밋, 미결정 정책
+  - type: textarea
+    id: scope
+    attributes:
+      label: 파일 소유권과 실행 범위
+      description: 변경 파일, 공유 경계, 격리 DB 및 권한 범위
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: 산출물과 검증 계획
+      description: 대상 PR, 테스트, Actions 링크, 인계 기록
+    validations:
+      required: true
