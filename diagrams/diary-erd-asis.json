@@ -1,0 +1,79 @@
+{
+  "title": "AS-IS",
+  "nodes": [
+    {
+      "id": "title",
+      "label": "<b>재배일지 데이터 — AS-IS</b><br>로컬 MariaDB 확인 · 주요 열만 표시",
+      "x": 50,
+      "y": 20,
+      "width": 880,
+      "height": 55,
+      "style": "text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#000000;fontSize=13;"
+    },
+    {
+      "id": "member",
+      "label": "<b>farm_member · 회원</b><br>PK member_id  BIGINT NOT NULL<br>… 그 외 회원 속성 생략",
+      "x": 80,
+      "y": 110,
+      "width": 310,
+      "height": 100,
+      "style": "rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=left;verticalAlign=top;spacing=12;fontSize=14;"
+    },
+    {
+      "id": "plan",
+      "label": "<b>cultivation_plan · 작기</b><br>PK plan_id  BIGINT NOT NULL<br>FK member_id  BIGINT NULL<br>… 그 외 작기 속성·FK 생략",
+      "x": 80,
+      "y": 290,
+      "width": 310,
+      "height": 120,
+      "style": "rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=left;verticalAlign=top;spacing=12;fontSize=14;"
+    },
+    {
+      "id": "diary",
+      "label": "<b>cultivation_diary · 일지</b><br>PK diary_id  BIGINT NOT NULL<br>FK plan_id  BIGINT NULL<br>worked_at  DATETIME NULL<br>growth_stage  VARCHAR(30) NULL<br>… 그 외 속성 생략",
+      "x": 80,
+      "y": 490,
+      "width": 310,
+      "height": 145,
+      "style": "rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=left;verticalAlign=top;spacing=12;fontSize=14;"
+    },
+    {
+      "id": "task",
+      "label": "<b>cultivation_diary_task · 작업</b><br>PK task_id  BIGINT NOT NULL<br>FK diary_id  BIGINT NULL<br>task_name / type / time / status<br>… 그 외 속성 생략",
+      "x": 80,
+      "y": 715,
+      "width": 310,
+      "height": 130,
+      "style": "rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=left;verticalAlign=top;spacing=12;fontSize=14;"
+    },
+    {
+      "id": "legend",
+      "label": "<b>표기·범위</b><br>PK 기본키 · FK 외래키 · NULL 허용<br>원·막대: 0..1, 원·까마귀발: 0..*<br>실선: DB에 확인된 외래키<br>부모 최소 0은 DB 제약상 가능한 범위이며 업무 필수 여부는 별도 확인.<br>운영 DB의 스키마와 데이터는 미확인.",
+      "x": 500,
+      "y": 560,
+      "width": 420,
+      "height": 170,
+      "style": "rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=left;verticalAlign=top;spacing=12;fontSize=14;"
+    }
+  ],
+  "edges": [
+    {
+      "id": "m-p",
+      "source": "member",
+      "target": "plan",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;"
+    },
+    {
+      "id": "p-d",
+      "source": "plan",
+      "target": "diary",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;"
+    },
+    {
+      "id": "d-t",
+      "source": "diary",
+      "target": "task",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;"
+    }
+  ]
+}

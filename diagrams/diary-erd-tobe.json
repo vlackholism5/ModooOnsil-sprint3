@@ -1,0 +1,115 @@
+{
+  "title": "TO-BE 후보",
+  "nodes": [
+    {
+      "id": "title",
+      "label": "<b>재배일지 데이터 — TO-BE 후보</b><br>동일 범위 · 파란색은 추가 제안 · 미확정",
+      "x": 50,
+      "y": 20,
+      "width": 880,
+      "height": 55,
+      "style": "text;html=1;whiteSpace=wrap;align=left;verticalAlign=middle;strokeColor=none;fillColor=none;fontColor=#000000;fontSize=13;"
+    },
+    {
+      "id": "member",
+      "label": "<b>farm_member · 회원</b><br>PK member_id  BIGINT NOT NULL<br>… 그 외 회원 속성 생략",
+      "x": 80,
+      "y": 110,
+      "width": 310,
+      "height": 100,
+      "style": "rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=left;verticalAlign=top;spacing=12;fontSize=14;"
+    },
+    {
+      "id": "plan",
+      "label": "<b>cultivation_plan · 작기</b><br>PK plan_id  BIGINT NOT NULL<br>FK member_id  BIGINT NULL<br>… 그 외 작기 속성·FK 생략",
+      "x": 80,
+      "y": 290,
+      "width": 310,
+      "height": 120,
+      "style": "rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=left;verticalAlign=top;spacing=12;fontSize=14;"
+    },
+    {
+      "id": "diary",
+      "label": "<b>cultivation_diary · 일지</b><br>PK diary_id  BIGINT NOT NULL<br>FK plan_id  BIGINT NULL<br>worked_at  DATETIME NULL<br>growth_stage  VARCHAR(30) NULL<br>… 그 외 속성 생략",
+      "x": 80,
+      "y": 490,
+      "width": 310,
+      "height": 145,
+      "style": "rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=left;verticalAlign=top;spacing=12;fontSize=14;"
+    },
+    {
+      "id": "task",
+      "label": "<b>cultivation_diary_task · 작업</b><br>PK task_id  BIGINT NOT NULL<br>FK diary_id  BIGINT NULL<br>task_name / type / time / status<br>… 그 외 속성 생략",
+      "x": 80,
+      "y": 715,
+      "width": 310,
+      "height": 130,
+      "style": "rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=left;verticalAlign=top;spacing=12;fontSize=14;"
+    },
+    {
+      "id": "legend",
+      "label": "<b>표기·범위</b><br>PK 기본키 · FK 외래키 · NULL 허용<br>원·막대: 0..1, 막대·막대: 1, 원·까마귀발: 0..*<br>검은 실선: 확인된 기존 FK / 검은 점선: 후보 관계<br>파란색: 초안 추가 제안. 세부 필드·키·제약은 미확정.<br>기존 부모 최소 0은 DB 제약 기준. 운영 DB 미확인.",
+      "x": 500,
+      "y": 755,
+      "width": 420,
+      "height": 155,
+      "style": "rounded=0;whiteSpace=wrap;html=1;fillColor=#ffffff;strokeColor=#000000;fontColor=#000000;align=left;verticalAlign=top;spacing=12;fontSize=14;"
+    },
+    {
+      "id": "draft",
+      "label": "<b>diary_draft · 작성 초안 [후보]</b><br>PK draft_id [제안]<br>FK 작성자 member_id [제안]<br>FK 작기 plan_id [선택 가정]<br>작업일 · 생육단계 · 변경 사유 [부분 입력]<br>version · 생성/수정 시각 [제안]",
+      "x": 500,
+      "y": 290,
+      "width": 420,
+      "height": 145,
+      "style": "rounded=0;whiteSpace=wrap;html=1;fillColor=#e6f2ff;strokeColor=#000000;fontColor=#000000;align=left;verticalAlign=top;spacing=12;fontSize=14;"
+    },
+    {
+      "id": "drafttask",
+      "label": "<b>diary_draft_task · 초안 작업 [후보]</b><br>PK draft_task_id [제안]<br>FK draft_id [제안]<br>작업 순서 · 이름 · 유형 · 시각<br>상태 · 내용 [부분 입력 가정]",
+      "x": 500,
+      "y": 540,
+      "width": 420,
+      "height": 130,
+      "style": "rounded=0;whiteSpace=wrap;html=1;fillColor=#e6f2ff;strokeColor=#000000;fontColor=#000000;align=left;verticalAlign=top;spacing=12;fontSize=14;"
+    }
+  ],
+  "edges": [
+    {
+      "id": "m-p",
+      "source": "member",
+      "target": "plan",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;"
+    },
+    {
+      "id": "p-d",
+      "source": "plan",
+      "target": "diary",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;"
+    },
+    {
+      "id": "d-t",
+      "source": "diary",
+      "target": "task",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;"
+    },
+    {
+      "id": "m-draft",
+      "source": "member",
+      "target": "draft",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;dashed=1;dashPattern=6 4;"
+    },
+    {
+      "id": "p-draft",
+      "source": "plan",
+      "target": "draft",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;startArrow=ERzeroToOne;endArrow=ERzeroToMany;startFill=0;endFill=0;dashed=1;dashPattern=6 4;"
+    },
+    {
+      "id": "draft-task",
+      "source": "draft",
+      "target": "drafttask",
+      "style": "edgeStyle=orthogonalEdgeStyle;rounded=0;html=1;strokeColor=#000000;startArrow=ERmandOne;endArrow=ERzeroToMany;startFill=0;endFill=0;dashed=1;dashPattern=6 4;"
+    }
+  ]
+}

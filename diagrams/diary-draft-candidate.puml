@@ -1,0 +1,45 @@
+@startuml
+skinparam backgroundColor white
+skinparam defaultFontName Malgun Gothic
+skinparam shadowing false
+hide circle
+skinparam ArrowColor black
+skinparam classBorderColor black
+skinparam classBackgroundColor white
+top to bottom direction
+title 재배일지 초안 논리 모델 후보 — 미확정
+
+class "회원" as Member
+class "작기" as Plan
+class "완성 일지" as Diary
+class "완성 작업" as Task
+class "작성 초안 후보" as Draft #E6F2FF {
+  초안 식별자
+  작성자 식별자
+  작기 · 작업일 · 생육단계 [부분 입력]
+  변경 사유 [부분 입력]
+  버전 · 생성/수정 시각
+}
+class "초안 작업 후보" as DraftTask #E6F2FF {
+  초안 작업 식별자
+  작업 순서
+  작업명 · 유형 · 시각 [부분 입력]
+  작업 상태 · 내용 [부분 입력]
+}
+
+Member "0..1" -- "0..*" Plan
+Plan "0..1" -- "0..*" Diary
+Diary "0..1" -- "0..*" Task
+Member "1" -- "0..*" Draft
+Plan "0..1" -- "0..*" Draft
+Draft "1" -- "0..*" DraftTask
+
+note bottom of Draft
+  서버 저장과 작기 미선택 허용을 가정한
+  검토안. 개수·보관·최종 정리 미확정.
+end note
+note bottom of Diary
+  기존 다중도는 로컬 테스트 DDL의
+  nullable FK 기준. 운영 DDL 미확인.
+end note
+@enduml
