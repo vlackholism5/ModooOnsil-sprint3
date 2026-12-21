@@ -11,7 +11,8 @@ import java.util.List;
 
 @Mapper
 public interface CultivationDiaryRepository {
-    List<FindAllCultivationDiaryVO> findAll(Long memberId, String planName, String cropName, String varietyName, LocalDate workedDate, String greenhouseName);
+    List<FindAllCultivationDiaryVO> findAll(Long memberId, String planName, String cropName,
+            String varietyName, LocalDate workedDate, String greenhouseName);
 
     List<String> findStartedPlanNames(Long memberId);
 

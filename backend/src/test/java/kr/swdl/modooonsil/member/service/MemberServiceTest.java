@@ -75,7 +75,8 @@ class MemberServiceTest {
 
     @Test
     void 중복되지_않은_아이디와_이메일은_사용_가능() {
-        assertThat(service.isAvailable(registration.getUsername(), registration.getEmail())).isTrue();
+        assertThat(service.isAvailable(registration.getUsername(), registration.getEmail()))
+                .isTrue();
         assertThat(service.isAvailable(registration.getUsername(), null)).isTrue();
         assertThat(service.isAvailable(null, registration.getEmail())).isTrue();
     }
@@ -86,7 +87,8 @@ class MemberServiceTest {
         registration.setEmail("other-" + registration.getEmail());
 
         assertThat(service.isAvailable(registration.getUsername(), null)).isFalse();
-        assertThatThrownBy(() -> service.register(registration)).isInstanceOf(DuplicateKeyException.class);
+        assertThatThrownBy(() -> service.register(registration))
+                .isInstanceOf(DuplicateKeyException.class);
     }
 
     @Test
@@ -95,7 +97,8 @@ class MemberServiceTest {
         registration.setUsername("a" + registration.getUsername());
 
         assertThat(service.isAvailable(null, registration.getEmail())).isFalse();
-        assertThatThrownBy(() -> service.register(registration)).isInstanceOf(DuplicateKeyException.class);
+        assertThatThrownBy(() -> service.register(registration))
+                .isInstanceOf(DuplicateKeyException.class);
     }
 
     @Test
@@ -123,10 +126,12 @@ class MemberServiceTest {
     void 현재_비밀번호가_맞으면_새_비밀번호를_해시하여_저장() {
         Member saved = registerAndFindMember();
 
-        assertThat(service.changePassword(saved.getMemberId(), passwordChange(CURRENT_PASSWORD))).isTrue();
+        assertThat(service.changePassword(saved.getMemberId(), passwordChange(CURRENT_PASSWORD)))
+                .isTrue();
 
         Member updated = repository.findMemberByMemberId(saved.getMemberId());
-        assertThat(updated.getPassword()).isNotEqualTo(saved.getPassword()).isNotEqualTo(NEW_PASSWORD);
+        assertThat(updated.getPassword()).isNotEqualTo(saved.getPassword())
+                .isNotEqualTo(NEW_PASSWORD);
         assertThat(passwordEncoder.matches(NEW_PASSWORD, updated.getPassword())).isTrue();
     }
 
@@ -134,7 +139,8 @@ class MemberServiceTest {
     void 현재_비밀번호가_틀리면_비밀번호_변경_불가() {
         Member saved = registerAndFindMember();
 
-        assertThat(service.changePassword(saved.getMemberId(), passwordChange("wrong-password"))).isFalse();
+        assertThat(service.changePassword(saved.getMemberId(), passwordChange("wrong-password")))
+                .isFalse();
 
         Member unchanged = repository.findMemberByMemberId(saved.getMemberId());
         assertThat(unchanged.getPassword()).isEqualTo(saved.getPassword());
@@ -142,7 +148,8 @@ class MemberServiceTest {
 
     @Test
     void 회원이_없으면_비밀번호_변경_불가() {
-        assertThatThrownBy(() -> service.changePassword(MISSING_MEMBER_ID, passwordChange(CURRENT_PASSWORD)))
+        assertThatThrownBy(
+                () -> service.changePassword(MISSING_MEMBER_ID, passwordChange(CURRENT_PASSWORD)))
                 .isInstanceOf(UsernameNotFoundException.class);
     }
 
@@ -191,7 +198,8 @@ class MemberServiceTest {
         assertThatThrownBy(() -> service.updateMemberProfile(saved.getMemberId(),
                 new MemberProfileUpdateRequest("새 대표자", other.getEmail(), null)))
                 .isInstanceOf(DuplicateKeyException.class);
-        assertThat(repository.findMemberByMemberId(saved.getMemberId()).getEmail()).isEqualTo(saved.getEmail());
+        assertThat(repository.findMemberByMemberId(saved.getMemberId()).getEmail())
+                .isEqualTo(saved.getEmail());
     }
 
     private Member registerAndFindMember() {

@@ -5,10 +5,13 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.Rollback;
 import org.springframework.transaction.annotation.Transactional;
 
-import static org.junit.jupiter.api.Assertions.*;
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 @SpringBootTest
 @Transactional
@@ -21,20 +24,11 @@ class MemberRepositoryTest {
 
     @BeforeEach
     void setUp() {
-        testMember = Member.builder()
-                .farmName("테스트 농장")
-                .representativeName("테스트 대표자")
-                .username("test1")
-                .password("test1234")
-                .phoneNumber("010-1111-2222")
-                .email("test1@test.com")
-                .farmAddress("테스트 주소")
-                .farmAddressDetail("테스트 상세 주소")
-                .mainCrop("테스트품목")
-                .farmDescription("테스트용 농장입니다.")
-                .farmBusinessNumber("111-11-1111")
-                .certificationStatus("미인증")
-                .build();
+        testMember = Member.builder().farmName("테스트 농장").representativeName("테스트 대표자")
+                .username("test1").password("test1234").phoneNumber("010-1111-2222")
+                .email("test1@test.com").farmAddress("테스트 주소").farmAddressDetail("테스트 상세 주소")
+                .mainCrop("테스트품목").farmDescription("테스트용 농장입니다.").farmBusinessNumber("111-11-1111")
+                .certificationStatus("미인증").build();
 
         memberRepository.addMember(testMember);
     }
@@ -81,20 +75,11 @@ class MemberRepositoryTest {
 
     @Test
     void 회원가입_성공() {
-        Member newMember = Member.builder()
-                .farmName("테스트 농장")
-                .representativeName("테스트")
-                .username("test1")
-                .password("test1")
-                .phoneNumber("010-9999-9999")
-                .email("test1@test.com")
-                .farmAddress("테스트 주소")
-                .farmAddressDetail("테스트호")
-                .mainCrop("테스트 품목")
-                .farmDescription("테스트를 재배하는 농장입니다.")
-                .farmBusinessNumber("999-99-9999")
-                .certificationStatus("미인증")
-                .build();
+        Member newMember = Member.builder().farmName("테스트 농장").representativeName("테스트")
+                .username("test1").password("test1").phoneNumber("010-9999-9999")
+                .email("test1@test.com").farmAddress("테스트 주소").farmAddressDetail("테스트호")
+                .mainCrop("테스트 품목").farmDescription("테스트를 재배하는 농장입니다.")
+                .farmBusinessNumber("999-99-9999").certificationStatus("미인증").build();
 
         memberRepository.addMember(newMember);
 
@@ -106,21 +91,13 @@ class MemberRepositoryTest {
 
     @Test
     void 회원정보_수정() {
-        Member updateMember = Member.builder()
-                .memberId(testMember.getMemberId())
-                .representativeName("홍길동")
-                .phoneNumber("010-2727-7356")
-                .farmAddress("인천광역시")
-                .farmAddressDetail("서구")
-                .mainCrop("사과")
-                .farmDescription("변경된 농장소개")
-                .build();
+        Member updateMember = Member.builder().memberId(testMember.getMemberId())
+                .representativeName("홍길동").phoneNumber("010-2727-7356").farmAddress("인천광역시")
+                .farmAddressDetail("서구").mainCrop("사과").farmDescription("변경된 농장소개").build();
 
         memberRepository.updateMember(updateMember);
 
-        Member getMember = memberRepository.findMemberByMemberId(
-                testMember.getMemberId()
-        );
+        Member getMember = memberRepository.findMemberByMemberId(testMember.getMemberId());
 
         assertNotNull(getMember);
         assertEquals("홍길동", getMember.getRepresentativeName());

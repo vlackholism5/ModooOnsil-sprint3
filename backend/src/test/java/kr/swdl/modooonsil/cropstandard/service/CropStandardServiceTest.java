@@ -23,8 +23,7 @@ class CropStandardServiceTest {
     @Test
     void 품목과_품종_선택_목록을_조회한다() {
         CropOption crop = service.findCrops().stream()
-                .filter(option -> ROSE_CROP_ID.equals(option.getCropId()))
-                .findFirst()
+                .filter(option -> ROSE_CROP_ID.equals(option.getCropId())).findFirst()
                 .orElseThrow(() -> new AssertionError("Expected crop ID " + ROSE_CROP_ID));
 
         assertEquals("장미", crop.getCropName());
@@ -37,9 +36,10 @@ class CropStandardServiceTest {
         List<Integer> stageOrders = standards.stream().map(CropStandard::getStageOrder).toList();
 
         assertEquals(3, standards.size());
-        assertTrue(standards.stream().allMatch(standard -> ROSE_CROP_ID.equals(standard.getCropId())));
-        assertEquals(stageOrders.stream().sorted(Comparator.nullsLast(Comparator.naturalOrder())).toList(),
-                stageOrders);
+        assertTrue(
+                standards.stream().allMatch(standard -> ROSE_CROP_ID.equals(standard.getCropId())));
+        assertEquals(stageOrders.stream().sorted(Comparator.nullsLast(Comparator.naturalOrder()))
+                .toList(), stageOrders);
     }
 
     @Test

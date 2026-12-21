@@ -31,7 +31,8 @@ public class JwtAuthorizationFilter extends UsernamePasswordAuthenticationFilter
     private final ObjectMapper objectMapper = new ObjectMapper();
     private final JwtProperties jwtProperties;
 
-    public JwtAuthorizationFilter(AuthenticationManager authenticationManager, JwtProperties jwtProperties) {
+    public JwtAuthorizationFilter(AuthenticationManager authenticationManager,
+            JwtProperties jwtProperties) {
         super(authenticationManager);
         this.jwtProperties = jwtProperties;
         // 지정하지 않으면 기본 주소인 /login만 처리한다.
@@ -39,23 +40,23 @@ public class JwtAuthorizationFilter extends UsernamePasswordAuthenticationFilter
     }
 
     @Override
-    public Authentication attemptAuthentication(HttpServletRequest request, HttpServletResponse response)
-            throws AuthenticationException {
+    public Authentication attemptAuthentication(HttpServletRequest request,
+            HttpServletResponse response) throws AuthenticationException {
         try {
             Member member = objectMapper.readValue(request.getInputStream(), Member.class);
-            return getAuthenticationManager().authenticate(
-                    new UsernamePasswordAuthenticationToken(member.getUsername(), member.getPassword()));
+            return getAuthenticationManager().authenticate(new UsernamePasswordAuthenticationToken(
+                    member.getUsername(), member.getPassword()));
         } catch (IOException | JacksonException e) {
             throw new AuthenticationServiceException("로그인 요청 본문을 읽을 수 없습니다.", e);
         }
     }
 
     @Override
-    protected void successfulAuthentication(HttpServletRequest request, HttpServletResponse response,
-                                            FilterChain chain, Authentication authResult) throws IOException {
+    protected void successfulAuthentication(HttpServletRequest request,
+            HttpServletResponse response, FilterChain chain, Authentication authResult)
+            throws IOException {
         CustomUserDetails userDetails = (CustomUserDetails) authResult.getPrincipal();
-        String token = JWT.create()
-                .withSubject(userDetails.getUsername())
+        String token = JWT.create().withSubject(userDetails.getUsername())
                 .withExpiresAt(new Date(System.currentTimeMillis() + jwtProperties.expirationMs()))
                 .withClaim("id", userDetails.getMemberId())
                 .withClaim("username", userDetails.getUsername())
@@ -68,8 +69,9 @@ public class JwtAuthorizationFilter extends UsernamePasswordAuthenticationFilter
     }
 
     @Override
-    protected void unsuccessfulAuthentication(HttpServletRequest request, HttpServletResponse response,
-                                              AuthenticationException failed) throws IOException, ServletException {
+    protected void unsuccessfulAuthentication(HttpServletRequest request,
+            HttpServletResponse response, AuthenticationException failed)
+            throws IOException, ServletException {
         // 입력값(아이디·비밀번호)은 남기지 않고 실패 종류만 남긴다.
         log.warn("로그인 실패: {}", failed.getClass().getSimpleName());
         super.unsuccessfulAuthentication(request, response, failed);

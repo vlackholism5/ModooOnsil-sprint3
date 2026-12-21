@@ -15,9 +15,11 @@ public interface CultivationPlanRepository {
 
     List<FindAllCultivationPlanVO> findForPage(FindAllCultivationPlanVO vo);
 
-    FindCultivationPlanDetailVO findByMemberIdAndPlanId(@Param("memberId") Long memberId, @Param("planId") Long planId);
+    FindCultivationPlanDetailVO findByMemberIdAndPlanId(@Param("memberId") Long memberId,
+            @Param("planId") Long planId);
 
-    FindCultivationPlanDetailVO findDeletedByMemberIdAndPlanId(@Param("memberId") Long memberId, @Param("planId") Long planId);
+    FindCultivationPlanDetailVO findDeletedByMemberIdAndPlanId(@Param("memberId") Long memberId,
+            @Param("planId") Long planId);
 
     void addCultivationPlan(CultivationPlan newCultivationPlan);
 
@@ -29,5 +31,6 @@ public interface CultivationPlanRepository {
 
     void deleteCultivationPlan(@Param("memberId") Long memberId, @Param("planId") Long planId);
 
-    boolean existsOngoingPlanInSameGreenhouse(@Param("memberId") Long memberId, @Param("planId") Long planId);
+    boolean existsOngoingPlanInSameGreenhouse(@Param("memberId") Long memberId,
+            @Param("planId") Long planId);
 }

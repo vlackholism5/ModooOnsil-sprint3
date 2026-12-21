@@ -13,21 +13,13 @@ import java.util.List;
 @Mapper
 public interface EnvironmentIssueRepository {
 
-    List<EnvironmentIssue> findAll(
-            @Param("memberId") Long memberId,
-            @Param("planId") Long planId,
-            @Param("issueStatus") String issueStatus
-    );
+    List<EnvironmentIssue> findAll(@Param("memberId") Long memberId, @Param("planId") Long planId,
+            @Param("issueStatus") String issueStatus);
 
-    EnvironmentIssue findByMemberIdAndIssueId(
-            @Param("memberId") Long memberId,
-            @Param("issueId") Long issueId
-    );
+    EnvironmentIssue findByMemberIdAndIssueId(@Param("memberId") Long memberId,
+            @Param("issueId") Long issueId);
 
-    int updateAction(
-            @Param("issueId") Long issueId,
-            @Param("issueStatus") String issueStatus,
+    int updateAction(@Param("issueId") Long issueId, @Param("issueStatus") String issueStatus,
             @Param("actionContent") String actionContent,
-            @Param("actionCompletedAt") LocalDateTime actionCompletedAt
-    );
+            @Param("actionCompletedAt") LocalDateTime actionCompletedAt);
 }

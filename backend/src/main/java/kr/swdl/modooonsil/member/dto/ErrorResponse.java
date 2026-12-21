@@ -1,6 +1,5 @@
 package kr.swdl.modooonsil.member.dto;
 
-
 import lombok.Getter;
 
 @Getter
@@ -11,4 +10,3 @@ public class ErrorResponse {
         this.message = message;
     }
 }
-

@@ -26,15 +26,15 @@ public class JwtBasicAuthenticationFilter extends BasicAuthenticationFilter {
     private final JwtProperties jwtProperties;
 
     public JwtBasicAuthenticationFilter(AuthenticationManager authenticationManager,
-                                        MemberRepository memberRepository, JwtProperties jwtProperties) {
+            MemberRepository memberRepository, JwtProperties jwtProperties) {
         super(authenticationManager);
         this.memberRepository = memberRepository;
         this.jwtProperties = jwtProperties;
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain chain)
-            throws IOException, ServletException {
+    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response,
+            FilterChain chain) throws IOException, ServletException {
         String header = request.getHeader(jwtProperties.headerName());
         if (header != null && header.startsWith(jwtProperties.bearerPrefix())) {
             authenticate(request, header.substring(jwtProperties.bearerPrefix().length()));
@@ -46,8 +46,8 @@ public class JwtBasicAuthenticationFilter extends BasicAuthenticationFilter {
     private void authenticate(HttpServletRequest request, String token) {
         String username;
         try {
-            username = JWT.require(Algorithm.HMAC512(jwtProperties.secretKey()))
-                    .build().verify(token).getClaim("username").asString();
+            username = JWT.require(Algorithm.HMAC512(jwtProperties.secretKey())).build()
+                    .verify(token).getClaim("username").asString();
         } catch (TokenExpiredException e) {
             // 만료는 정상적으로 일어나는 일이라 경고로 남기지 않는다.
             log.info("JWT 만료: {} {}", request.getMethod(), request.getRequestURI());
@@ -66,9 +66,10 @@ public class JwtBasicAuthenticationFilter extends BasicAuthenticationFilter {
             return;
         }
         CustomUserDetails userDetails = new CustomUserDetails(member);
-        SecurityContextHolder.getContext().setAuthentication(
-                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities()));
-        log.debug("JWT 인증 성공: memberId={}, {} {}", userDetails.getMemberId(),
-                request.getMethod(), request.getRequestURI());
+        SecurityContextHolder.getContext()
+                .setAuthentication(new UsernamePasswordAuthenticationToken(userDetails, null,
+                        userDetails.getAuthorities()));
+        log.debug("JWT 인증 성공: memberId={}, {} {}", userDetails.getMemberId(), request.getMethod(),
+                request.getRequestURI());
     }
 }

@@ -34,20 +34,11 @@ class GreenhouseServiceTest {
      * 테스트용 온실 객체 생성
      */
     private Greenhouse createGreenhouse() {
-        return Greenhouse.builder()
-                         .greenhouseId(greenhouseId)
-                         .memberId(memberId)
-                         .greenhouseName("시연 1온실 (단동·유리·수태)")
-                         .greenhouseType("단동")
-                         .coverType("유리")
-                         .buildingCount(1)
-                         .sideHeight(4.5)
-                         .width(8.0)
-                         .length(40.0)
-                         .registeredArea(320.0)
-                         .mediumType("수태")
-                         .greenhouseImageUrl("/images/greenhouses/seed-rose-01.jpg")
-                         .build();
+        return Greenhouse.builder().greenhouseId(greenhouseId).memberId(memberId)
+                .greenhouseName("시연 1온실 (단동·유리·수태)").greenhouseType("단동").coverType("유리")
+                .buildingCount(1).sideHeight(4.5).width(8.0).length(40.0).registeredArea(320.0)
+                .mediumType("수태").greenhouseImageUrl("/images/greenhouses/seed-rose-01.jpg")
+                .build();
     }
 
     /*
@@ -56,13 +47,7 @@ class GreenhouseServiceTest {
     @Test
     void 온실_목록_조회_성공() {
 
-        List<Greenhouse> result = greenhouseService.findAll(
-                memberId,
-                null,
-                null,
-                null,
-                null
-        );
+        List<Greenhouse> result = greenhouseService.findAll(memberId, null, null, null, null);
 
         assertThat(result).isNotEmpty();
     }
@@ -78,14 +63,17 @@ class GreenhouseServiceTest {
         Greenhouse annex = greenhouseService.addGreenhouse(memberId,
                 Greenhouse.builder().greenhouseName(name + " 별관").build());
 
-        var firstPage = greenhouseService.findPage(memberId, name, null, null, null, new PageRequest(1, 2));
-        var secondPage = greenhouseService.findPage(memberId, name, null, null, null, new PageRequest(2, 2));
+        var firstPage = greenhouseService.findPage(memberId, name, null, null, null,
+                new PageRequest(1, 2));
+        var secondPage = greenhouseService.findPage(memberId, name, null, null, null,
+                new PageRequest(2, 2));
 
         assertThat(firstPage.getTotal()).isEqualTo(3);
         assertThat(firstPage.getTotalPages()).isEqualTo(2);
         assertThat(firstPage.getItems()).extracting(Greenhouse::getGreenhouseId)
                 .containsExactly(annex.getGreenhouseId(), second.getGreenhouseId());
-        assertThat(firstPage.getItems()).extracting(Greenhouse::getBuildingCount).containsExactly(null, 2);
+        assertThat(firstPage.getItems()).extracting(Greenhouse::getBuildingCount)
+                .containsExactly(null, 2);
         assertThat(secondPage.getPage()).isEqualTo(2);
         assertThat(secondPage.getItems()).extracting(Greenhouse::getGreenhouseId)
                 .containsExactly(first.getGreenhouseId());
@@ -99,18 +87,12 @@ class GreenhouseServiceTest {
 
         Greenhouse greenhouse = createGreenhouse();
 
-        List<Greenhouse> result = greenhouseService.findAll(
-                memberId,
-                greenhouse.getGreenhouseName(),
-                greenhouse.getGreenhouseType(),
-                greenhouse.getCoverType(),
-                greenhouse.getMediumType()
-        );
+        List<Greenhouse> result = greenhouseService.findAll(memberId,
+                greenhouse.getGreenhouseName(), greenhouse.getGreenhouseType(),
+                greenhouse.getCoverType(), greenhouse.getMediumType());
 
         assertThat(result).isNotEmpty();
-        assertThat(result)
-                .extracting(Greenhouse::getGreenhouseId)
-                .contains(greenhouseId);
+        assertThat(result).extracting(Greenhouse::getGreenhouseId).contains(greenhouseId);
     }
 
     /*
@@ -119,13 +101,7 @@ class GreenhouseServiceTest {
     @Test
     void 온실이_없는_회원의_목록은_빈_목록을_반환한다() {
 
-        List<Greenhouse> result = greenhouseService.findAll(
-                940003L,
-                null,
-                null,
-                null,
-                null
-        );
+        List<Greenhouse> result = greenhouseService.findAll(940003L, null, null, null, null);
 
         assertThat(result).isEmpty();
     }
@@ -136,20 +112,10 @@ class GreenhouseServiceTest {
     @Test
     void 존재하지_않는_회원은_온실_목록을_조회할_수_없다() {
 
-        assertThatThrownBy(() ->
-                greenhouseService.findAll(
-                        1L,
-                        null,
-                        null,
-                        null,
-                        null
-                )
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.findAll(1L, null, null, null, null))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.UNAUTHORIZED)
-                );
+                                .isEqualTo(HttpStatus.UNAUTHORIZED));
     }
 
     /*
@@ -158,16 +124,12 @@ class GreenhouseServiceTest {
     @Test
     void 온실_상세_조회_성공() {
 
-        Greenhouse result = greenhouseService.findById(
-                memberId,
-                greenhouseId
-        );
+        Greenhouse result = greenhouseService.findById(memberId, greenhouseId);
 
         assertThat(result).isNotNull();
         assertThat(result.getGreenhouseId()).isEqualTo(greenhouseId);
         assertThat(result.getMemberId()).isEqualTo(memberId);
-        assertThat(result.getGreenhouseName())
-                .isEqualTo("시연 1온실 (단동·유리·수태)");
+        assertThat(result.getGreenhouseName()).isEqualTo("시연 1온실 (단동·유리·수태)");
     }
 
     /*
@@ -176,14 +138,10 @@ class GreenhouseServiceTest {
     @Test
     void 존재하지_않는_회원은_온실_상세를_조회할_수_없다() {
 
-        assertThatThrownBy(() ->
-                greenhouseService.findById(1L, greenhouseId)
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.findById(1L, greenhouseId))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.UNAUTHORIZED)
-                );
+                                .isEqualTo(HttpStatus.UNAUTHORIZED));
     }
 
     /*
@@ -192,14 +150,10 @@ class GreenhouseServiceTest {
     @Test
     void 존재하지_않는_온실은_상세_조회할_수_없다() {
 
-        assertThatThrownBy(() ->
-                greenhouseService.findById(memberId, 999999L)
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.findById(memberId, 999999L))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.NOT_FOUND)
-                );
+                                .isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     /*
@@ -208,14 +162,10 @@ class GreenhouseServiceTest {
     @Test
     void 다른_회원의_온실은_상세_조회할_수_없다() {
 
-        assertThatThrownBy(() ->
-                greenhouseService.findById(940002L, greenhouseId)
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.findById(940002L, greenhouseId))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.NOT_FOUND)
-                );
+                                .isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     /*
@@ -224,14 +174,9 @@ class GreenhouseServiceTest {
     @Test
     void 잘못된_온실_ID로_상세_조회할_수_없다() {
 
-        assertThatThrownBy(() ->
-                greenhouseService.findById(memberId, -1L)
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
-                        exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.BAD_REQUEST)
-                );
+        assertThatThrownBy(() -> greenhouseService.findById(memberId, -1L)).isInstanceOfSatisfying(
+                ResponseStatusException.class, exception -> assertThat(exception.getStatusCode())
+                        .isEqualTo(HttpStatus.BAD_REQUEST));
     }
 
     /*
@@ -240,38 +185,22 @@ class GreenhouseServiceTest {
     @Test
     void 온실_등록_성공() {
 
-        Greenhouse request = Greenhouse.builder()
-                                       .greenhouseName("서비스 등록 테스트 온실")
-                                       .greenhouseType("단동")
-                                       .coverType("유리")
-                                       .buildingCount(2)
-                                       .sideHeight(3.8)
-                                       .width(12.0)
-                                       .length(35.0)
-                                       .registeredArea(840.0)
-                                       .mediumType("수태")
-                                       .greenhouseImageUrl("test-greenhouse.jpg")
-                                       .build();
+        Greenhouse request = Greenhouse.builder().greenhouseName("서비스 등록 테스트 온실")
+                .greenhouseType("단동").coverType("유리").buildingCount(2).sideHeight(3.8).width(12.0)
+                .length(35.0).registeredArea(840.0).mediumType("수태")
+                .greenhouseImageUrl("test-greenhouse.jpg").build();
 
-        Greenhouse result = greenhouseService.addGreenhouse(
-                memberId,
-                request
-        );
+        Greenhouse result = greenhouseService.addGreenhouse(memberId, request);
 
         assertThat(result).isNotNull();
         assertThat(result.getGreenhouseId()).isNotNull();
         assertThat(result.getMemberId()).isEqualTo(memberId);
-        assertThat(result.getGreenhouseName())
-                .isEqualTo("서비스 등록 테스트 온실");
+        assertThat(result.getGreenhouseName()).isEqualTo("서비스 등록 테스트 온실");
 
-        Greenhouse saved = greenhouseRepository.findById(
-                memberId,
-                result.getGreenhouseId()
-        );
+        Greenhouse saved = greenhouseRepository.findById(memberId, result.getGreenhouseId());
 
         assertThat(saved).isNotNull();
-        assertThat(saved.getGreenhouseName())
-                .isEqualTo("서비스 등록 테스트 온실");
+        assertThat(saved.getGreenhouseName()).isEqualTo("서비스 등록 테스트 온실");
     }
 
     /*
@@ -280,20 +209,13 @@ class GreenhouseServiceTest {
     @Test
     void 존재하지_않는_회원은_온실을_등록할_수_없다() {
 
-        Greenhouse request = Greenhouse.builder()
-                                       .greenhouseName("등록 실패 테스트 온실")
-                                       .greenhouseType("단동")
-                                       .coverType("유리")
-                                       .build();
+        Greenhouse request = Greenhouse.builder().greenhouseName("등록 실패 테스트 온실")
+                .greenhouseType("단동").coverType("유리").build();
 
-        assertThatThrownBy(() ->
-                greenhouseService.addGreenhouse(1L, request)
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.addGreenhouse(1L, request))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.UNAUTHORIZED)
-                );
+                                .isEqualTo(HttpStatus.UNAUTHORIZED));
     }
 
     /*
@@ -302,14 +224,10 @@ class GreenhouseServiceTest {
     @Test
     void 온실_등록_정보가_없으면_등록할_수_없다() {
 
-        assertThatThrownBy(() ->
-                greenhouseService.addGreenhouse(memberId, null)
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.addGreenhouse(memberId, null))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.BAD_REQUEST)
-                );
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
     }
 
     /*
@@ -318,19 +236,12 @@ class GreenhouseServiceTest {
     @Test
     void 온실명이_없으면_등록할_수_없다() {
 
-        Greenhouse request = Greenhouse.builder()
-                                       .greenhouseType("단동")
-                                       .coverType("유리")
-                                       .build();
+        Greenhouse request = Greenhouse.builder().greenhouseType("단동").coverType("유리").build();
 
-        assertThatThrownBy(() ->
-                greenhouseService.addGreenhouse(memberId, request)
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.addGreenhouse(memberId, request))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.BAD_REQUEST)
-                );
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
     }
 
     /*
@@ -339,18 +250,12 @@ class GreenhouseServiceTest {
     @Test
     void 온실명이_100자를_초과하면_등록할_수_없다() {
 
-        Greenhouse request = Greenhouse.builder()
-                                       .greenhouseName("가".repeat(101))
-                                       .build();
+        Greenhouse request = Greenhouse.builder().greenhouseName("가".repeat(101)).build();
 
-        assertThatThrownBy(() ->
-                greenhouseService.addGreenhouse(memberId, request)
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.addGreenhouse(memberId, request))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.BAD_REQUEST)
-                );
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
     }
 
     /*
@@ -359,19 +264,13 @@ class GreenhouseServiceTest {
     @Test
     void 동_수가_1보다_작으면_등록할_수_없다() {
 
-        Greenhouse request = Greenhouse.builder()
-                                       .greenhouseName("등록 테스트 온실")
-                                       .buildingCount(0)
-                                       .build();
+        Greenhouse request = Greenhouse.builder().greenhouseName("등록 테스트 온실").buildingCount(0)
+                .build();
 
-        assertThatThrownBy(() ->
-                greenhouseService.addGreenhouse(memberId, request)
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.addGreenhouse(memberId, request))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.BAD_REQUEST)
-                );
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
     }
 
     /*
@@ -380,19 +279,13 @@ class GreenhouseServiceTest {
     @Test
     void 음수_면적으로_온실을_등록할_수_없다() {
 
-        Greenhouse request = Greenhouse.builder()
-                                       .greenhouseName("등록 테스트 온실")
-                                       .registeredArea(-100.0)
-                                       .build();
+        Greenhouse request = Greenhouse.builder().greenhouseName("등록 테스트 온실").registeredArea(-100.0)
+                .build();
 
-        assertThatThrownBy(() ->
-                greenhouseService.addGreenhouse(memberId, request)
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.addGreenhouse(memberId, request))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.BAD_REQUEST)
-                );
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
     }
 
     /*
@@ -401,24 +294,12 @@ class GreenhouseServiceTest {
     @Test
     void 온실_정보_수정_성공() {
 
-        Greenhouse request = Greenhouse.builder()
-                                       .greenhouseName("수정 후 온실")
-                                       .greenhouseType("연동")
-                                       .coverType("비닐")
-                                       .buildingCount(3)
-                                       .sideHeight(5.0)
-                                       .width(24.0)
-                                       .length(50.0)
-                                       .registeredArea(1200.0)
-                                       .mediumType("코코피트")
-                                       .greenhouseImageUrl("updated-greenhouse.jpg")
-                                       .build();
+        Greenhouse request = Greenhouse.builder().greenhouseName("수정 후 온실").greenhouseType("연동")
+                .coverType("비닐").buildingCount(3).sideHeight(5.0).width(24.0).length(50.0)
+                .registeredArea(1200.0).mediumType("코코피트")
+                .greenhouseImageUrl("updated-greenhouse.jpg").build();
 
-        Greenhouse result = greenhouseService.updateGreenhouse(
-                memberId,
-                greenhouseId,
-                request
-        );
+        Greenhouse result = greenhouseService.updateGreenhouse(memberId, greenhouseId, request);
 
         assertThat(result).isNotNull();
         assertThat(result.getGreenhouseId()).isEqualTo(greenhouseId);
@@ -436,18 +317,10 @@ class GreenhouseServiceTest {
 
         Greenhouse request = createGreenhouse();
 
-        assertThatThrownBy(() ->
-                greenhouseService.updateGreenhouse(
-                        memberId,
-                        999999L,
-                        request
-                )
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.updateGreenhouse(memberId, 999999L, request))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.NOT_FOUND)
-                );
+                                .isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     /*
@@ -456,30 +329,14 @@ class GreenhouseServiceTest {
     @Test
     void 다른_회원의_온실은_수정할_수_없다() {
 
-        Greenhouse request = Greenhouse.builder()
-                                       .greenhouseName("다른 회원 수정 시도")
-                                       .greenhouseType("연동")
-                                       .coverType("비닐")
-                                       .buildingCount(3)
-                                       .sideHeight(5.0)
-                                       .width(24.0)
-                                       .length(50.0)
-                                       .registeredArea(1200.0)
-                                       .mediumType("코코피트")
-                                       .build();
+        Greenhouse request = Greenhouse.builder().greenhouseName("다른 회원 수정 시도").greenhouseType("연동")
+                .coverType("비닐").buildingCount(3).sideHeight(5.0).width(24.0).length(50.0)
+                .registeredArea(1200.0).mediumType("코코피트").build();
 
-        assertThatThrownBy(() ->
-                greenhouseService.updateGreenhouse(
-                        940002L,
-                        greenhouseId,
-                        request
-                )
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.updateGreenhouse(940002L, greenhouseId, request))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.NOT_FOUND)
-                );
+                                .isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     /*
@@ -488,18 +345,10 @@ class GreenhouseServiceTest {
     @Test
     void 수정할_온실_정보가_없으면_수정할_수_없다() {
 
-        assertThatThrownBy(() ->
-                greenhouseService.updateGreenhouse(
-                        memberId,
-                        greenhouseId,
-                        null
-                )
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.updateGreenhouse(memberId, greenhouseId, null))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.BAD_REQUEST)
-                );
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
     }
 
     /*
@@ -508,18 +357,11 @@ class GreenhouseServiceTest {
     @Test
     void 잘못된_온실_ID로_수정할_수_없다() {
 
-        assertThatThrownBy(() ->
-                greenhouseService.updateGreenhouse(
-                        memberId,
-                        -1L,
-                        createGreenhouse()
-                )
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(
+                () -> greenhouseService.updateGreenhouse(memberId, -1L, createGreenhouse()))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.BAD_REQUEST)
-                );
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
     }
 
     /*
@@ -528,15 +370,9 @@ class GreenhouseServiceTest {
     @Test
     void 온실_논리_삭제_성공() {
 
-        greenhouseService.deleteGreenhouseById(
-                memberId,
-                greenhouseId
-        );
+        greenhouseService.deleteGreenhouseById(memberId, greenhouseId);
 
-        Greenhouse deleted = greenhouseRepository.findById(
-                memberId,
-                greenhouseId
-        );
+        Greenhouse deleted = greenhouseRepository.findById(memberId, greenhouseId);
 
         assertThat(deleted).isNotNull();
         assertThat(deleted.getDeletedAt()).isNotNull();
@@ -548,22 +384,12 @@ class GreenhouseServiceTest {
     @Test
     void 삭제된_온실은_다시_삭제할_수_없다() {
 
-        greenhouseService.deleteGreenhouseById(
-                memberId,
-                greenhouseId
-        );
+        greenhouseService.deleteGreenhouseById(memberId, greenhouseId);
 
-        assertThatThrownBy(() ->
-                greenhouseService.deleteGreenhouseById(
-                        memberId,
-                        greenhouseId
-                )
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.deleteGreenhouseById(memberId, greenhouseId))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.NOT_FOUND)
-                );
+                                .isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     /*
@@ -572,17 +398,10 @@ class GreenhouseServiceTest {
     @Test
     void 존재하지_않는_온실은_삭제할_수_없다() {
 
-        assertThatThrownBy(() ->
-                greenhouseService.deleteGreenhouseById(
-                        memberId,
-                        999999L
-                )
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.deleteGreenhouseById(memberId, 999999L))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.NOT_FOUND)
-                );
+                                .isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     /*
@@ -591,35 +410,21 @@ class GreenhouseServiceTest {
     @Test
     void 다른_회원은_온실을_삭제할_수_없다() {
 
-        assertThatThrownBy(() ->
-                greenhouseService.deleteGreenhouseById(
-                        940002L,
-                        greenhouseId
-                )
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.deleteGreenhouseById(940002L, greenhouseId))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.NOT_FOUND)
-                );
+                                .isEqualTo(HttpStatus.NOT_FOUND));
     }
 
     /*
-`     * 잘못된 온실 ID로 삭제 실패
+     * ` * 잘못된 온실 ID로 삭제 실패
      */
     @Test
     void 잘못된_온실_ID로_삭제할_수_없다() {
 
-        assertThatThrownBy(() ->
-                greenhouseService.deleteGreenhouseById(
-                        memberId,
-                        -1L
-                )
-        )
-                .isInstanceOfSatisfying(
-                        ResponseStatusException.class,
+        assertThatThrownBy(() -> greenhouseService.deleteGreenhouseById(memberId, -1L))
+                .isInstanceOfSatisfying(ResponseStatusException.class,
                         exception -> assertThat(exception.getStatusCode())
-                                .isEqualTo(HttpStatus.BAD_REQUEST)
-                );
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
     }
 }

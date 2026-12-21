@@ -1,0 +1,9 @@
+server:
+  address: 127.0.0.1
+springdoc:
+  api-docs:
+    enabled: true
+  swagger-ui:
+    enabled: true
+app:
+  local-api-docs: true

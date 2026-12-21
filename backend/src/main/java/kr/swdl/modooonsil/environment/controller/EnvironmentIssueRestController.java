@@ -43,8 +43,7 @@ public class EnvironmentIssueRestController {
     public ResponseEntity<List<EnvironmentIssue>> findAll(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @RequestParam(required = false) @Positive Long planId,
-            @RequestParam(required = false) String issueStatus
-    ) {
+            @RequestParam(required = false) String issueStatus) {
         Long memberId = requireMemberId(userDetails);
         return ResponseEntity.ok(environmentIssueService.findAll(memberId, planId, issueStatus));
     }
@@ -55,31 +54,29 @@ public class EnvironmentIssueRestController {
             @RequestParam(required = false) @Positive Long planId,
             @RequestParam(required = false) String issueStatus,
             @RequestParam(defaultValue = "1") int page,
-            @RequestParam(defaultValue = "10") int size
-    ) {
+            @RequestParam(defaultValue = "10") int size) {
         Long memberId = requireMemberId(userDetails);
-        return ResponseEntity.ok(environmentIssueService.findPage(
-                memberId, planId, issueStatus, new PageRequest(page, size)));
+        return ResponseEntity.ok(environmentIssueService.findPage(memberId, planId, issueStatus,
+                new PageRequest(page, size)));
     }
 
     @GetMapping("/{issueId}")
     public ResponseEntity<EnvironmentIssue> findById(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @PathVariable @Positive Long issueId
-    ) {
+            @PathVariable @Positive Long issueId) {
         Long memberId = requireMemberId(userDetails);
-        return ResponseEntity.ok(environmentIssueService.findByMemberIdAndIssueId(memberId, issueId));
+        return ResponseEntity
+                .ok(environmentIssueService.findByMemberIdAndIssueId(memberId, issueId));
     }
 
     @RequestMapping(value = "/{issueId}", method = {RequestMethod.PATCH, RequestMethod.PUT})
     public ResponseEntity<EnvironmentIssue> updateAction(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable @Positive Long issueId,
-            @Valid @RequestBody UpdateEnvironmentIssueActionRequest request
-    ) {
+            @Valid @RequestBody UpdateEnvironmentIssueActionRequest request) {
         Long memberId = requireMemberId(userDetails);
-        return ResponseEntity.ok(environmentIssueService.updateAction(
-                memberId, issueId, request.getIssueStatus(), request.getActionContent()));
+        return ResponseEntity.ok(environmentIssueService.updateAction(memberId, issueId,
+                request.getIssueStatus(), request.getActionContent()));
     }
 
     private Long requireMemberId(CustomUserDetails userDetails) {
@@ -95,16 +92,18 @@ public class EnvironmentIssueRestController {
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ProblemDetail> handleConstraintViolation(ConstraintViolationException exception) {
-        return ResponseEntity.badRequest().body(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage()));
+    public ResponseEntity<ProblemDetail> handleConstraintViolation(
+            ConstraintViolationException exception) {
+        return ResponseEntity.badRequest().body(
+                ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage()));
     }
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
-    public ResponseEntity<ProblemDetail> handleValidation(MethodArgumentNotValidException exception) {
-        String message = exception.getBindingResult().getFieldErrors().stream()
-                .findFirst()
-                .map(error -> error.getDefaultMessage())
-                .orElse("요청 값이 올바르지 않습니다.");
-        return ResponseEntity.badRequest().body(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, message));
+    public ResponseEntity<ProblemDetail> handleValidation(
+            MethodArgumentNotValidException exception) {
+        String message = exception.getBindingResult().getFieldErrors().stream().findFirst()
+                .map(error -> error.getDefaultMessage()).orElse("요청 값이 올바르지 않습니다.");
+        return ResponseEntity.badRequest()
+                .body(ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, message));
     }
 }

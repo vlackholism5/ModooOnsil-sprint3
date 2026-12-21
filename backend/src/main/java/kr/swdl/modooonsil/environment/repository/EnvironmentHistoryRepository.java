@@ -8,7 +8,8 @@ import java.util.List;
 
 @Mapper
 public interface EnvironmentHistoryRepository {
-    List<EnvironmentHistory> findEnvironmentsByPlanId(Long planId, LocalDateTime startDate, LocalDateTime endDate);
+    List<EnvironmentHistory> findEnvironmentsByPlanId(Long planId, LocalDateTime startDate,
+            LocalDateTime endDate);
     EnvironmentHistory findCurrentEnvironmentByPlanId(Long planId);
     void addEnvironmentHistory(EnvironmentHistory environmentHistory);
 }

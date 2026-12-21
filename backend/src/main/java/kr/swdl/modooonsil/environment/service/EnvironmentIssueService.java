@@ -31,23 +31,28 @@ public class EnvironmentIssueService {
      * 로그인 회원의 전체 환경 이슈 목록을 최신순으로 조회한다.
      */
     public List<EnvironmentIssue> findAll(Long memberId, Long planId, String issueStatus) {
-        return environmentIssueRepository.findAll(memberId, planId, normalizeStatusFilter(issueStatus));
+        return environmentIssueRepository.findAll(memberId, planId,
+                normalizeStatusFilter(issueStatus));
     }
 
     /**
      * 로그인 회원의 환경 이슈 목록을 페이징하여 조회한다.
      */
-    public PageResponse<EnvironmentIssue> findPage(Long memberId, Long planId, String issueStatus, PageRequest page) {
+    public PageResponse<EnvironmentIssue> findPage(Long memberId, Long planId, String issueStatus,
+            PageRequest page) {
         String normalizedStatus = normalizeStatusFilter(issueStatus);
-        return PageResponse.from(PageHelper.<EnvironmentIssue>startPage(page.getPage(), page.getSize())
-                .doSelectPageInfo(() -> environmentIssueRepository.findAll(memberId, planId, normalizedStatus)));
+        return PageResponse
+                .from(PageHelper.<EnvironmentIssue>startPage(page.getPage(), page.getSize())
+                        .doSelectPageInfo(() -> environmentIssueRepository.findAll(memberId, planId,
+                                normalizedStatus)));
     }
 
     /**
      * 로그인 회원 소유의 환경 이슈 단건을 조회한다.
      */
     public EnvironmentIssue findByMemberIdAndIssueId(Long memberId, Long issueId) {
-        EnvironmentIssue issue = environmentIssueRepository.findByMemberIdAndIssueId(memberId, issueId);
+        EnvironmentIssue issue = environmentIssueRepository.findByMemberIdAndIssueId(memberId,
+                issueId);
         if (issue == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "환경 이슈를 찾을 수 없습니다.");
         }
@@ -58,7 +63,8 @@ public class EnvironmentIssueService {
      * 환경 이슈의 조치 상태 및 조치 내용을 변경한다.
      */
     @Transactional
-    public EnvironmentIssue updateAction(Long memberId, Long issueId, String issueStatus, String actionContent) {
+    public EnvironmentIssue updateAction(Long memberId, Long issueId, String issueStatus,
+            String actionContent) {
         String normalizedStatus = issueStatus != null ? issueStatus.trim() : "";
         if (!ALLOWED_STATUSES.contains(normalizedStatus)) {
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "허용되지 않은 조치 상태입니다.");
@@ -72,7 +78,8 @@ public class EnvironmentIssueService {
         }
         LocalDateTime completedAt = "조치 완료".equals(normalizedStatus) ? LocalDateTime.now() : null;
 
-        environmentIssueRepository.updateAction(issueId, normalizedStatus, normalizedContent, completedAt);
+        environmentIssueRepository.updateAction(issueId, normalizedStatus, normalizedContent,
+                completedAt);
         return findByMemberIdAndIssueId(memberId, issueId);
     }
 

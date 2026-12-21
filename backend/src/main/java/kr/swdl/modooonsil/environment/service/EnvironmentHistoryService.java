@@ -35,19 +35,16 @@ public class EnvironmentHistoryService {
     /**
      * 로그인 회원 소유의 작기에 대한 기간별 환경 측정 이력을 조회한다.
      */
-    public List<EnvironmentHistory> findEnvironmentsByPlanId(
-            Long memberId,
-            Long planId,
-            LocalDate startDate,
-            LocalDate endDate
-    ) {
+    public List<EnvironmentHistory> findEnvironmentsByPlanId(Long memberId, Long planId,
+            LocalDate startDate, LocalDate endDate) {
         cultivationPlanService.findByMemberIdAndPlanId(memberId, planId);
         validateDateRange(startDate, endDate);
 
         LocalDateTime startDateTime = startDate != null ? startDate.atStartOfDay() : null;
         LocalDateTime endDateTime = endDate != null ? endDate.atStartOfDay() : null;
 
-        return environmentHistoryRepository.findEnvironmentsByPlanId(planId, startDateTime, endDateTime);
+        return environmentHistoryRepository.findEnvironmentsByPlanId(planId, startDateTime,
+                endDateTime);
     }
 
     private void validateDateRange(LocalDate startDate, LocalDate endDate) {

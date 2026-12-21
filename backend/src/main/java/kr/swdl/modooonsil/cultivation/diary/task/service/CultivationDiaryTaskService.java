@@ -28,7 +28,8 @@ public class CultivationDiaryTaskService {
     }
 
     @Transactional(propagation = Propagation.MANDATORY)
-    public void save(Long memberId, Long diaryId, LocalDate workedDate, List<TaskInput> tasks, boolean editing) {
+    public void save(Long memberId, Long diaryId, LocalDate workedDate, List<TaskInput> tasks,
+            boolean editing) {
         if (tasks == null) {
             throw invalid("작업 목록을 입력하세요.");
         }
@@ -50,9 +51,12 @@ public class CultivationDiaryTaskService {
             }
         }
 
-        if (!removedIds.isEmpty()) repository.deleteTasks(memberId, diaryId, List.copyOf(removedIds));
-        if (!updated.isEmpty()) repository.updateTasks(memberId, diaryId, updated);
-        if (!added.isEmpty()) repository.addTasks(diaryId, added);
+        if (!removedIds.isEmpty())
+            repository.deleteTasks(memberId, diaryId, List.copyOf(removedIds));
+        if (!updated.isEmpty())
+            repository.updateTasks(memberId, diaryId, updated);
+        if (!added.isEmpty())
+            repository.addTasks(diaryId, added);
     }
 
     private CultivationDiaryTask validate(TaskInput input, LocalDate workedDate) {
@@ -65,10 +69,10 @@ public class CultivationDiaryTaskService {
         if (!input.getTaskTime().toLocalDate().equals(workedDate)) {
             throw invalid("작업시간이 실제 작업일과 일치하지 않습니다.");
         }
-        return CultivationDiaryTask.builder()
-                .taskId(input.getTaskId()).taskName(input.getTaskName().strip()).taskType(input.getTaskType())
-                .taskTime(input.getTaskTime()).taskStatus(input.getTaskStatus()).taskContent(input.getTaskContent())
-                .build();
+        return CultivationDiaryTask.builder().taskId(input.getTaskId())
+                .taskName(input.getTaskName().strip()).taskType(input.getTaskType())
+                .taskTime(input.getTaskTime()).taskStatus(input.getTaskStatus())
+                .taskContent(input.getTaskContent()).build();
     }
 
     private ResponseStatusException invalid(String message) {

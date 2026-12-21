@@ -54,14 +54,15 @@ class CultivationDiaryServiceTest {
 
     @Test
     void 단계_변경_사유와_작업을_함께_등록한다() {
-        Long diaryId = service.create(MEMBER_ID, new CreateRequest(planId, workDate,
-                "꽃눈유도기", " 꽃눈 관찰 ", List.of(task(null, "관수 작업", 9))));
+        Long diaryId = service.create(MEMBER_ID, new CreateRequest(planId, workDate, "꽃눈유도기",
+                " 꽃눈 관찰 ", List.of(task(null, "관수 작업", 9))));
 
         DiaryDetailResponse saved = service.findDetail(MEMBER_ID, diaryId);
         assertThat(saved.getDiary().getWorkedAt()).isEqualTo(workDate.atStartOfDay());
         assertThat(saved.getDiary().getGrowthStage()).isEqualTo("꽃눈유도기");
         assertThat(saved.getDiary().getStageChangeReason()).isEqualTo("꽃눈 관찰");
-        assertThat(saved.getTasks()).extracting(CultivationDiaryTask::getTaskName, CultivationDiaryTask::getTaskTime)
+        assertThat(saved.getTasks())
+                .extracting(CultivationDiaryTask::getTaskName, CultivationDiaryTask::getTaskTime)
                 .containsExactly(tuple("관수 작업", workDate.atTime(9, 30)));
     }
 
@@ -70,9 +71,9 @@ class CultivationDiaryServiceTest {
         CreateRequest request = new CreateRequest(planId, workDate, "영양생장기", null, List.of());
         Long diaryId = service.create(MEMBER_ID, request);
 
-        assertThatThrownBy(() -> service.create(MEMBER_ID, request))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
+        assertThatThrownBy(() -> service.create(MEMBER_ID, request)).isInstanceOfSatisfying(
+                ResponseStatusException.class,
+                error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.CONFLICT));
 
         assertThat(service.findAll(MEMBER_ID, "재배일지 서비스 테스트 작기", null, null, workDate, null))
                 .hasSize(1);
@@ -81,18 +82,18 @@ class CultivationDiaryServiceTest {
 
     @Test
     void 이후_일지가_있으면_과거_일지에서_단계를_앞당길_수_없다() {
-        CultivationDiary laterDiary = CultivationDiary.builder()
-                .planId(planId).workedAt(workDate.plusDays(1).atStartOfDay())
-                .growthStage("영양생장기").build();
+        CultivationDiary laterDiary = CultivationDiary.builder().planId(planId)
+                .workedAt(workDate.plusDays(1).atStartOfDay()).growthStage("영양생장기").build();
         diaries.addDiary(MEMBER_ID, laterDiary);
 
         StageOptionsResponse options = service.stageOptions(MEMBER_ID, planId, workDate);
         assertThat(options.isDuplicate()).isFalse();
         assertThat(options.getNextStage()).isNull();
-        assertThatThrownBy(() -> service.create(MEMBER_ID, new CreateRequest(planId, workDate,
-                "꽃눈유도기", "꽃눈 관찰", List.of())))
+        assertThatThrownBy(() -> service.create(MEMBER_ID,
+                new CreateRequest(planId, workDate, "꽃눈유도기", "꽃눈 관찰", List.of())))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
-                        error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+                        error -> assertThat(error.getStatusCode())
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
         assertThat(service.stageOptions(MEMBER_ID, planId, workDate).isDuplicate()).isFalse();
     }
 
@@ -108,25 +109,28 @@ class CultivationDiaryServiceTest {
         assertThat(saved.getTasks()).extracting(CultivationDiaryTask::getTaskName)
                 .containsExactly("수정한 작업", "새 작업");
         assertThat(saved.getTasks().getFirst().getTaskId()).isEqualTo(existingId);
-        assertThat(saved.getDiary().getUpdatedAt()).isAfterOrEqualTo(saved.getDiary().getCreatedAt());
+        assertThat(saved.getDiary().getUpdatedAt())
+                .isAfterOrEqualTo(saved.getDiary().getCreatedAt());
     }
 
     @Test
     void 다른_일지의_작업_식별자를_수정에_사용할_수_없다() {
         Long diaryId = createDiary(List.of(task(null, "기존 작업", 8)));
         Long otherPlanId = createActivePlan("다른 일지의 작기");
-        Long otherDiaryId = service.create(MEMBER_ID, new CreateRequest(otherPlanId, workDate, "영양생장기", null,
-                List.of(task(null, "다른 일지 작업", 9))));
-        Long otherTaskId = service.findDetail(MEMBER_ID, otherDiaryId).getTasks().getFirst().getTaskId();
+        Long otherDiaryId = service.create(MEMBER_ID, new CreateRequest(otherPlanId, workDate,
+                "영양생장기", null, List.of(task(null, "다른 일지 작업", 9))));
+        Long otherTaskId = service.findDetail(MEMBER_ID, otherDiaryId).getTasks().getFirst()
+                .getTaskId();
 
-        assertThatThrownBy(() -> service.updateTasks(MEMBER_ID, diaryId, List.of(task(otherTaskId, "변경 시도", 9))))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.BAD_REQUEST));
+        assertThatThrownBy(() -> service.updateTasks(MEMBER_ID, diaryId,
+                List.of(task(otherTaskId, "변경 시도", 9)))).isInstanceOfSatisfying(
+                        ResponseStatusException.class, error -> assertThat(error.getStatusCode())
+                                .isEqualTo(HttpStatus.BAD_REQUEST));
 
-        assertThat(service.findDetail(MEMBER_ID, diaryId).getTasks()).extracting(CultivationDiaryTask::getTaskName)
-                .containsExactly("기존 작업");
-        assertThat(service.findDetail(MEMBER_ID, otherDiaryId).getTasks()).extracting(CultivationDiaryTask::getTaskName)
-                .containsExactly("다른 일지 작업");
+        assertThat(service.findDetail(MEMBER_ID, diaryId).getTasks())
+                .extracting(CultivationDiaryTask::getTaskName).containsExactly("기존 작업");
+        assertThat(service.findDetail(MEMBER_ID, otherDiaryId).getTasks())
+                .extracting(CultivationDiaryTask::getTaskName).containsExactly("다른 일지 작업");
     }
 
     @Test
@@ -136,11 +140,12 @@ class CultivationDiaryServiceTest {
         assertThatThrownBy(() -> service.findDetail(OTHER_MEMBER_ID, diaryId))
                 .isInstanceOfSatisfying(ResponseStatusException.class,
                         error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
-        assertThatThrownBy(() -> service.delete(OTHER_MEMBER_ID, diaryId))
-                .isInstanceOfSatisfying(ResponseStatusException.class,
-                        error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
+        assertThatThrownBy(() -> service.delete(OTHER_MEMBER_ID, diaryId)).isInstanceOfSatisfying(
+                ResponseStatusException.class,
+                error -> assertThat(error.getStatusCode()).isEqualTo(HttpStatus.NOT_FOUND));
 
-        assertThat(service.findDetail(MEMBER_ID, diaryId).getDiary().getDiaryId()).isEqualTo(diaryId);
+        assertThat(service.findDetail(MEMBER_ID, diaryId).getDiary().getDiaryId())
+                .isEqualTo(diaryId);
     }
 
     @Test
@@ -149,17 +154,17 @@ class CultivationDiaryServiceTest {
         TestTransaction.end();
         Long existingPlanId = 940001L;
         DiaryPlan existingPlan = service.findActivePlans(MEMBER_ID).stream()
-                .filter(plan -> plan.getPlanId().equals(existingPlanId))
-                .findFirst()
+                .filter(plan -> plan.getPlanId().equals(existingPlanId)).findFirst().orElseThrow();
+        LocalDate availableDate = existingPlan.getActualStartDate().toLocalDate()
+                .datesUntil(workDate.plusDays(1))
+                .filter(date -> !diaries.existsOnDate(existingPlanId, date)).findFirst()
                 .orElseThrow();
-        LocalDate availableDate = existingPlan.getActualStartDate().toLocalDate().datesUntil(workDate.plusDays(1))
-                .filter(date -> !diaries.existsOnDate(existingPlanId, date))
-                .findFirst()
-                .orElseThrow();
-        String growthStage = service.stageOptions(MEMBER_ID, existingPlanId, availableDate).getCurrentStage();
+        String growthStage = service.stageOptions(MEMBER_ID, existingPlanId, availableDate)
+                .getCurrentStage();
         TaskInput invalidTask = new TaskInput(null, "관수 작업", "관수",
                 availableDate.plusDays(1).atTime(9, 30), "완료", "");
-        CreateRequest request = new CreateRequest(existingPlanId, availableDate, growthStage, null, List.of(invalidTask));
+        CreateRequest request = new CreateRequest(existingPlanId, availableDate, growthStage, null,
+                List.of(invalidTask));
 
         assertThatThrownBy(() -> service.create(MEMBER_ID, request))
                 .isInstanceOfSatisfying(ResponseStatusException.class, error -> {
@@ -196,12 +201,10 @@ class CultivationDiaryServiceTest {
     }
 
     private Long createActivePlan(String planName) {
-        CultivationPlan plan = CultivationPlan.builder()
-                                              .memberId(MEMBER_ID).greenhouseId(GREENHOUSE_ID).standardId(STANDARD_ID)
-                                              .planName(planName)
-                                              .plannedStartDate(workDate.atStartOfDay())
-                                              .plannedEndDate(workDate.plusMonths(1).atStartOfDay())
-                                              .build();
+        CultivationPlan plan = CultivationPlan.builder().memberId(MEMBER_ID)
+                .greenhouseId(GREENHOUSE_ID).standardId(STANDARD_ID).planName(planName)
+                .plannedStartDate(workDate.atStartOfDay())
+                .plannedEndDate(workDate.plusMonths(1).atStartOfDay()).build();
         plans.addCultivationPlan(plan);
         plans.updateCultivationPlanStart(MEMBER_ID, plan.getPlanId());
         return plan.getPlanId();

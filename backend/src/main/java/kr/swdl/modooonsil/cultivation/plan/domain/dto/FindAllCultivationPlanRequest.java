@@ -1,6 +1,8 @@
 package kr.swdl.modooonsil.cultivation.plan.domain.dto;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Getter;
 
 @Getter
 @Builder

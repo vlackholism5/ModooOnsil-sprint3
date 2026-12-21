@@ -39,21 +39,19 @@ public class EnvironmentHistoryRestController {
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @PathVariable @Positive Long planId,
             @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate startDate,
-            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate
-    ) {
+            @RequestParam(required = false) @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate endDate) {
         Long memberId = requireMemberId(userDetails);
-        return ResponseEntity.ok(
-                environmentHistoryService.findEnvironmentsByPlanId(memberId, planId, startDate, endDate));
+        return ResponseEntity.ok(environmentHistoryService.findEnvironmentsByPlanId(memberId,
+                planId, startDate, endDate));
     }
 
     @GetMapping("/latest")
     public ResponseEntity<EnvironmentHistory> findCurrentEnvironmentByPlanId(
             @AuthenticationPrincipal CustomUserDetails userDetails,
-            @PathVariable @Positive Long planId
-    ) {
+            @PathVariable @Positive Long planId) {
         Long memberId = requireMemberId(userDetails);
-        return ResponseEntity.ok(
-                environmentHistoryService.findCurrentEnvironmentByPlanId(memberId, planId));
+        return ResponseEntity
+                .ok(environmentHistoryService.findCurrentEnvironmentByPlanId(memberId, planId));
     }
 
     private Long requireMemberId(CustomUserDetails userDetails) {
@@ -69,8 +67,10 @@ public class EnvironmentHistoryRestController {
     }
 
     @ExceptionHandler(ConstraintViolationException.class)
-    public ResponseEntity<ProblemDetail> handleConstraintViolation(ConstraintViolationException exception) {
-        ProblemDetail detail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST, exception.getMessage());
+    public ResponseEntity<ProblemDetail> handleConstraintViolation(
+            ConstraintViolationException exception) {
+        ProblemDetail detail = ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                exception.getMessage());
         return ResponseEntity.badRequest().body(detail);
     }
 }

@@ -25,19 +25,21 @@ public class GreenhouseService {
     /*
      * 온실 목록 조회
      */
-    public List<Greenhouse> findAll(Long memberId, String greenhouseName, String greenhouseType, String coverType, String mediumType) {
+    public List<Greenhouse> findAll(Long memberId, String greenhouseName, String greenhouseType,
+            String coverType, String mediumType) {
 
         validateMember(memberId);
 
-        return greenhouseRepository.findAll(memberId, greenhouseName, greenhouseType, coverType, mediumType);
+        return greenhouseRepository.findAll(memberId, greenhouseName, greenhouseType, coverType,
+                mediumType);
     }
 
-    public PageResponse<Greenhouse> findPage(Long memberId, String greenhouseName, String greenhouseType,
-            String coverType, String mediumType, PageRequest page) {
+    public PageResponse<Greenhouse> findPage(Long memberId, String greenhouseName,
+            String greenhouseType, String coverType, String mediumType, PageRequest page) {
         validateMember(memberId);
         return PageResponse.from(PageHelper.<Greenhouse>startPage(page.getPage(), page.getSize())
-                .doSelectPageInfo(() -> greenhouseRepository.findAll(
-                        memberId, greenhouseName, greenhouseType, coverType, mediumType)));
+                .doSelectPageInfo(() -> greenhouseRepository.findAll(memberId, greenhouseName,
+                        greenhouseType, coverType, mediumType)));
     }
 
     /*
@@ -63,13 +65,12 @@ public class GreenhouseService {
         // Builder 패턴으로 온실 객체 생성
         // memberId는 요청값이 아닌 인증된 회원 ID 사용
         Greenhouse greenhouse = Greenhouse.builder().memberId(memberId)
-                                          .greenhouseName(request.getGreenhouseName().strip())
-                                          .greenhouseType(request.getGreenhouseType()).coverType(request.getCoverType())
-                                          .buildingCount(request.getBuildingCount()).sideHeight(request.getSideHeight())
-                                          .width(request.getWidth()).length(request.getLength())
-                                          .registeredArea(request.getRegisteredArea())
-                                          .mediumType(request.getMediumType())
-                                          .greenhouseImageUrl(request.getGreenhouseImageUrl()).build();
+                .greenhouseName(request.getGreenhouseName().strip())
+                .greenhouseType(request.getGreenhouseType()).coverType(request.getCoverType())
+                .buildingCount(request.getBuildingCount()).sideHeight(request.getSideHeight())
+                .width(request.getWidth()).length(request.getLength())
+                .registeredArea(request.getRegisteredArea()).mediumType(request.getMediumType())
+                .greenhouseImageUrl(request.getGreenhouseImageUrl()).build();
 
         greenhouseRepository.addGreenhouse(greenhouse);
 
@@ -101,13 +102,12 @@ public class GreenhouseService {
         // Builder 패턴으로 수정할 온실 객체 생성
         // greenhouseId와 memberId는 서버에서 지정
         Greenhouse greenhouse = Greenhouse.builder().greenhouseId(greenhouseId).memberId(memberId)
-                                          .greenhouseName(request.getGreenhouseName().strip())
-                                          .greenhouseType(request.getGreenhouseType()).coverType(request.getCoverType())
-                                          .buildingCount(request.getBuildingCount()).sideHeight(request.getSideHeight())
-                                          .width(request.getWidth()).length(request.getLength())
-                                          .registeredArea(request.getRegisteredArea())
-                                          .mediumType(request.getMediumType())
-                                          .greenhouseImageUrl(request.getGreenhouseImageUrl()).build();
+                .greenhouseName(request.getGreenhouseName().strip())
+                .greenhouseType(request.getGreenhouseType()).coverType(request.getCoverType())
+                .buildingCount(request.getBuildingCount()).sideHeight(request.getSideHeight())
+                .width(request.getWidth()).length(request.getLength())
+                .registeredArea(request.getRegisteredArea()).mediumType(request.getMediumType())
+                .greenhouseImageUrl(request.getGreenhouseImageUrl()).build();
 
         greenhouseRepository.updateGreenhouse(greenhouse);
 
@@ -148,7 +148,8 @@ public class GreenhouseService {
      */
     private void validateMember(Long memberId) {
 
-        if (memberId == null || memberId <= 0 || memberRepository.findMemberByMemberId(memberId) == null) {
+        if (memberId == null || memberId <= 0
+                || memberRepository.findMemberByMemberId(memberId) == null) {
 
             throw new ResponseStatusException(HttpStatus.UNAUTHORIZED, "사용자 인증 정보가 올바르지 않습니다.");
         }
@@ -163,9 +164,8 @@ public class GreenhouseService {
             throw badRequest("온실 등록 정보가 없습니다.");
         }
 
-        if (greenhouse.getGreenhouseName() == null || greenhouse.getGreenhouseName()
-                                                                .isBlank() || greenhouse.getGreenhouseName().strip()
-                                                                                        .length() > 100) {
+        if (greenhouse.getGreenhouseName() == null || greenhouse.getGreenhouseName().isBlank()
+                || greenhouse.getGreenhouseName().strip().length() > 100) {
 
             throw badRequest("온실명은 필수이며 100자 이내로 입력해야 합니다.");
         }
@@ -176,7 +176,8 @@ public class GreenhouseService {
 
         validateTextLength(greenhouse.getMediumType(), 30, "배지 형태는 30자 이내로 입력해야 합니다.");
 
-        validateTextLength(greenhouse.getGreenhouseImageUrl(), 500, "온실 사진 URL은 500자 이내로 입력해야 합니다.");
+        validateTextLength(greenhouse.getGreenhouseImageUrl(), 500,
+                "온실 사진 URL은 500자 이내로 입력해야 합니다.");
 
         Integer buildingCount = greenhouse.getBuildingCount();
 

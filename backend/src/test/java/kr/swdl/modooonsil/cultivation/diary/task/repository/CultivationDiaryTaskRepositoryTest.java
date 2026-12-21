@@ -24,55 +24,37 @@ class CultivationDiaryTaskRepositoryTest {
 
     @Test
     void 재배일지_작업_일괄_등록() {
-        CultivationDiaryTask watering = CultivationDiaryTask.builder()
-                .taskName("오전 관수")
-                .taskType("관수")
-                .taskTime(LocalDateTime.of(2026, 10, 2, 9, 0))
-                .taskStatus("완료")
-                .taskContent("배지 수분 확인 후 관수")
-                .build();
-        CultivationDiaryTask inspection = CultivationDiaryTask.builder()
-                .taskName("잎 상태 확인")
-                .taskType("생육 관리")
-                .taskTime(LocalDateTime.of(2026, 10, 2, 11, 20))
-                .taskStatus("미완료")
-                .taskContent("잎과 줄기 상태 확인 예정")
-                .build();
+        CultivationDiaryTask watering = CultivationDiaryTask.builder().taskName("오전 관수")
+                .taskType("관수").taskTime(LocalDateTime.of(2026, 10, 2, 9, 0)).taskStatus("완료")
+                .taskContent("배지 수분 확인 후 관수").build();
+        CultivationDiaryTask inspection = CultivationDiaryTask.builder().taskName("잎 상태 확인")
+                .taskType("생육 관리").taskTime(LocalDateTime.of(2026, 10, 2, 11, 20)).taskStatus("미완료")
+                .taskContent("잎과 줄기 상태 확인 예정").build();
 
         int beforeCount = taskRepository.findAllByDiaryId(MEMBER_ID, DIARY_ID).size();
 
         taskRepository.addTasks(DIARY_ID, List.of(watering, inspection));
 
-        assertThat(taskRepository.findAllByDiaryId(MEMBER_ID, DIARY_ID))
-                .hasSize(beforeCount + 2);
+        assertThat(taskRepository.findAllByDiaryId(MEMBER_ID, DIARY_ID)).hasSize(beforeCount + 2);
     }
 
     @Test
     void 재배일지_작업_일괄_수정() {
-        CultivationDiaryTask watering = CultivationDiaryTask.builder()
-                .taskId(940001L)
-                .taskName("수정된 작업명1")
-                .taskType("생육관리")
-                .taskTime(LocalDateTime.of(2026, 10, 2, 9, 30))
-                .taskStatus("완료")
-                .taskContent("수정된 작업내용1")
-                .build();
-        CultivationDiaryTask inspection = CultivationDiaryTask.builder()
-                .taskId(940002L)
-                .taskName("수정된 작업명2")
-                .taskType("관수")
-                .taskTime(LocalDateTime.of(2026, 10, 2, 10, 30))
-                .taskStatus("완료")
-                .taskContent("수정된 작업내용2")
-                .build();
+        CultivationDiaryTask watering = CultivationDiaryTask.builder().taskId(940001L)
+                .taskName("수정된 작업명1").taskType("생육관리")
+                .taskTime(LocalDateTime.of(2026, 10, 2, 9, 30)).taskStatus("완료")
+                .taskContent("수정된 작업내용1").build();
+        CultivationDiaryTask inspection = CultivationDiaryTask.builder().taskId(940002L)
+                .taskName("수정된 작업명2").taskType("관수").taskTime(LocalDateTime.of(2026, 10, 2, 10, 30))
+                .taskStatus("완료").taskContent("수정된 작업내용2").build();
 
         taskRepository.updateTasks(MEMBER_ID, DIARY_ID, List.of(watering, inspection));
-        List<CultivationDiaryTask> updatedTasks = taskRepository.findAllByDiaryId(MEMBER_ID, DIARY_ID);
+        List<CultivationDiaryTask> updatedTasks = taskRepository.findAllByDiaryId(MEMBER_ID,
+                DIARY_ID);
 
         for (CultivationDiaryTask expected : List.of(watering, inspection)) {
             CultivationDiaryTask updatedTask = updatedTasks.stream()
-                    .filter(task -> task.getTaskId().equals(expected.getTaskId()))
-                    .findFirst()
+                    .filter(task -> task.getTaskId().equals(expected.getTaskId())).findFirst()
                     .orElseThrow();
 
             assertEquals(expected.getTaskName(), updatedTask.getTaskName());
@@ -83,7 +65,6 @@ class CultivationDiaryTaskRepositoryTest {
             assertNotNull(updatedTask.getUpdatedAt());
         }
     }
-
 
     @Test
     void 일지_작업목록을_시간순_조회() {
@@ -101,6 +82,5 @@ class CultivationDiaryTaskRepositoryTest {
 
         assertEquals(2, beforeCount - deletedCount);
     }
-
 
 }

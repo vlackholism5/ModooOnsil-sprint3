@@ -1,0 +1,24 @@
+<?xml version="1.0"?>
+<!DOCTYPE suppressions PUBLIC
+    "-//Checkstyle//DTD SuppressionFilter Configuration 1.2//EN"
+    "https://checkstyle.org/dtds/suppressions_1_2.dtd">
+<suppressions>
+    <!-- Existing violations only; remove each suppression when the file is cleaned. -->
+    <!-- Existing Korean test method names; new files follow the agreed convention. -->
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]cropstandard[\\/]repository[\\/]CropStandardRepositoryTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]cropstandard[\\/]service[\\/]CropStandardServiceTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]cultivation[\\/]diary[\\/]repository[\\/]CultivationDiaryRepositoryTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]cultivation[\\/]diary[\\/]service[\\/]CultivationDiaryServiceTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]cultivation[\\/]diary[\\/]task[\\/]repository[\\/]CultivationDiaryTaskRepositoryTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]cultivation[\\/]plan[\\/]repository[\\/]CultivationPlanRepositoryTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]cultivation[\\/]plan[\\/]service[\\/]CultivationPlanServiceTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]environment[\\/]repository[\\/]EnvironmentHistoryRepositoryTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]environment[\\/]repository[\\/]EnvironmentIssueRepositoryTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]environment[\\/]service[\\/]EnvironmentHistoryServiceTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]environment[\\/]service[\\/]EnvironmentIssueServiceTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]greenhouse[\\/]repository[\\/]GreenhouseRepositoryTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]greenhouse[\\/]service[\\/]GreenhouseServiceTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]member[\\/]repository[\\/]MemberRepositoryTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]member[\\/]service[\\/]MemberServiceTest\.java$" checks="MethodName"/>
+    <suppress files="kr[\\/]swdl[\\/]modooonsil[\\/]security[\\/]JwtLoginTest\.java$" checks="MethodName"/>
+</suppressions>

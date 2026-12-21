@@ -37,10 +37,12 @@ public class CultivationPlanService {
         return planRepository.findAll(vo);
     }
 
-    public PageResponse<FindAllCultivationPlanVO> findPage(FindAllCultivationPlanVO vo, PageRequest page) {
+    public PageResponse<FindAllCultivationPlanVO> findPage(FindAllCultivationPlanVO vo,
+            PageRequest page) {
         validateSearchCondition(vo);
-        return PageResponse.from(PageHelper.<FindAllCultivationPlanVO>startPage(page.getPage(), page.getSize())
-                .doSelectPageInfo(() -> planRepository.findForPage(vo)));
+        return PageResponse
+                .from(PageHelper.<FindAllCultivationPlanVO>startPage(page.getPage(), page.getSize())
+                        .doSelectPageInfo(() -> planRepository.findForPage(vo)));
     }
 
     private void validateSearchCondition(FindAllCultivationPlanVO vo) {
@@ -58,7 +60,8 @@ public class CultivationPlanService {
         existsMemberId(memberId);
         validatePlanId(planId);
 
-        FindCultivationPlanDetailVO result = planRepository.findByMemberIdAndPlanId(memberId, planId);
+        FindCultivationPlanDetailVO result = planRepository.findByMemberIdAndPlanId(memberId,
+                planId);
 
         if (result == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "작기 정보를 찾을 수 없습니다.");
@@ -74,7 +77,8 @@ public class CultivationPlanService {
         existsMemberId(memberId);
         validatePlanId(planId);
 
-        FindCultivationPlanDetailVO result = planRepository.findDeletedByMemberIdAndPlanId(memberId, planId);
+        FindCultivationPlanDetailVO result = planRepository.findDeletedByMemberIdAndPlanId(memberId,
+                planId);
 
         if (result == null) {
             throw new ResponseStatusException(HttpStatus.NOT_FOUND, "삭제된 작기 정보를 찾을 수 없습니다.");
@@ -94,7 +98,8 @@ public class CultivationPlanService {
 
         existsMemberId(newCultivationPlan.getMemberId());
 
-        validatePlanDates(newCultivationPlan.getPlannedStartDate(), newCultivationPlan.getPlannedEndDate());
+        validatePlanDates(newCultivationPlan.getPlannedStartDate(),
+                newCultivationPlan.getPlannedEndDate());
 
         validatePositiveId(newCultivationPlan.getGreenhouseId(), "온실 ID가 올바르지 않습니다.");
 
@@ -123,13 +128,17 @@ public class CultivationPlanService {
         validatePlanId(updateCultivationPlan.getPlanId());
 
         // 변경할 필드가 하나도 없는 경우
-        if (updateCultivationPlan.getPlanName() == null && updateCultivationPlan.getGreenhouseId() == null &&
-                updateCultivationPlan.getStandardId() == null && updateCultivationPlan.getPlannedStartDate() == null && updateCultivationPlan.getPlannedEndDate() == null) {
+        if (updateCultivationPlan.getPlanName() == null
+                && updateCultivationPlan.getGreenhouseId() == null
+                && updateCultivationPlan.getStandardId() == null
+                && updateCultivationPlan.getPlannedStartDate() == null
+                && updateCultivationPlan.getPlannedEndDate() == null) {
 
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "변경할 정보가 없습니다.");
         }
 
-        FindCultivationPlanDetailVO current = findByMemberIdAndPlanId(updateCultivationPlan.getMemberId(), updateCultivationPlan.getPlanId());
+        FindCultivationPlanDetailVO current = findByMemberIdAndPlanId(
+                updateCultivationPlan.getMemberId(), updateCultivationPlan.getPlanId());
 
         // 미진행 상태에서만 수정 허용
         if (!"미진행".equals(current.getPlanStatus())) {
@@ -137,9 +146,13 @@ public class CultivationPlanService {
         }
 
         // 예정일 변경 시 기존 값을 활용
-        LocalDateTime startDate = updateCultivationPlan.getPlannedStartDate() != null ? updateCultivationPlan.getPlannedStartDate() : current.getPlannedStartDate();
+        LocalDateTime startDate = updateCultivationPlan.getPlannedStartDate() != null
+                ? updateCultivationPlan.getPlannedStartDate()
+                : current.getPlannedStartDate();
 
-        LocalDateTime endDate = updateCultivationPlan.getPlannedEndDate() != null ? updateCultivationPlan.getPlannedEndDate() : current.getPlannedEndDate();
+        LocalDateTime endDate = updateCultivationPlan.getPlannedEndDate() != null
+                ? updateCultivationPlan.getPlannedEndDate()
+                : current.getPlannedEndDate();
 
         validatePlanDates(startDate, endDate);
 
@@ -190,12 +203,14 @@ public class CultivationPlanService {
 
         validatePlanId(endCultivationPlan.getPlanId());
 
-        if (endCultivationPlan.getEndReason() == null || endCultivationPlan.getEndReason().isBlank()) {
+        if (endCultivationPlan.getEndReason() == null
+                || endCultivationPlan.getEndReason().isBlank()) {
 
             throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "작기 종료 사유를 입력해야 합니다.");
         }
 
-        FindCultivationPlanDetailVO current = findByMemberIdAndPlanId(endCultivationPlan.getMemberId(), endCultivationPlan.getPlanId());
+        FindCultivationPlanDetailVO current = findByMemberIdAndPlanId(
+                endCultivationPlan.getMemberId(), endCultivationPlan.getPlanId());
 
         if (!"진행".equals(current.getPlanStatus())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "진행 중인 작기만 종료할 수 있습니다.");

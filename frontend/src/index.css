@@ -1,2 +1,394 @@
-@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;600;700&display=swap');
-:root{font-family:'Noto Sans KR',system-ui,sans-serif;color:#202a23;background:#f7f8f5;font-synthesis:none}*{box-sizing:border-box}body{margin:0}button,input,select{font:inherit}button{cursor:pointer}button:disabled{cursor:not-allowed;opacity:.52}button:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:3px solid #89bca2;outline-offset:2px}h1,h2,h3,p{margin:0}.brand{font-weight:700;color:#204c36;display:flex;align-items:center;gap:8px;font-size:16px}.brand-mark{color:#398b5d;font-size:25px;line-height:1}.auth-page{min-height:100dvh;display:flex;flex-direction:column;justify-content:space-between;padding:34px 24px 28px;max-width:500px;margin:auto;background:#fff}.auth-content{width:100%}.intro{margin:75px 0 40px}.eyebrow{color:#558a6b;font-size:13px;font-weight:700;letter-spacing:.02em}.intro h1{font-size:30px;line-height:1.38;letter-spacing:-.04em;margin:12px 0;color:#1b2920}.intro>p:last-child,.page-description{color:#748078;font-size:14px;line-height:1.6}.login-form{display:grid;gap:10px}.login-form label,.filter-field label{font-size:13px;font-weight:700;margin-top:10px}.login-form input,.filter-field select{width:100%;height:50px;padding:0 14px;border:1px solid #dce4de;border-radius:10px;background:#fff;color:#26352b}.password-field{display:flex;position:relative}.password-field input{padding-right:70px}.show-button{position:absolute;right:5px;top:5px;height:40px;padding:0 12px;background:none;border:0;color:#4b765a;font-size:13px}.primary-button,.secondary-button{min-height:48px;border-radius:10px;padding:0 18px;font-weight:700;border:1px solid transparent}.primary-button{background:#286e49;color:white}.login-form>.primary-button{margin-top:20px;width:100%}.secondary-button{background:#fff;color:#365445;border-color:#dbe5dd}.form-error{color:#b23d37;font-size:13px;line-height:1.5}.auth-footer{font-size:12px;color:#a0aaa1;text-align:center;padding-top:50px}.app-shell{max-width:620px;min-height:100dvh;margin:auto;background:#f7f8f5}.topbar{height:68px;display:flex;justify-content:space-between;align-items:center;padding:0 22px;background:#fff;border-bottom:1px solid #edf0eb}.text-button{border:0;background:none;color:#698072;font-size:13px;padding:8px}.page-content{padding:34px 20px 65px}.page-content h1{font-size:27px;letter-spacing:-.04em;margin:7px 0}.filter-panel{margin:26px 0 34px;background:#fff;border:1px solid #e8eee7;border-radius:14px}.filter-panel summary{cursor:pointer;padding:18px;font-size:14px;font-weight:700}.filter-panel summary span{float:right;color:#829488;font-size:12px;font-weight:400}.filter-panel form{display:grid;gap:10px;padding:0 18px 18px}.filter-field{display:grid;gap:8px}.filter-actions{display:flex;gap:8px;margin-top:10px}.filter-actions button{flex:1}.list-heading{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}.list-heading h2{font-size:18px}.list-heading span{font-size:13px;color:#78877d}.list-heading strong{color:#32784e}.card-list{display:grid;gap:12px}.greenhouse-card{background:white;border:1px solid #e8eee7;border-radius:15px;padding:20px}.card-title{display:flex;align-items:center;gap:12px;padding-bottom:18px;border-bottom:1px solid #f0f3ef}.house-icon{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#edf6ef;color:#4a9164;font-size:24px}.card-title h3{font-size:16px}.card-title p{font-size:12px;color:#7c8f81;margin-top:4px}.greenhouse-card dl{display:grid;grid-template-columns:1fr 1fr;gap:15px;margin:18px 0 0}.greenhouse-card dl div{display:grid;gap:5px}.greenhouse-card dt{font-size:12px;color:#89958b}.greenhouse-card dd{margin:0;font-size:14px;font-weight:600;color:#3b4b40}.status{padding:35px 15px;text-align:center;background:#fff;border:1px solid #e8eee7;border-radius:15px;color:#66776b;font-size:14px;line-height:1.6}.status button{margin-top:14px}.notice{font-size:12px;color:#a05040}.pagination{display:flex;justify-content:center;align-items:center;gap:18px;margin-top:22px;font-size:13px}.pagination button{min-height:40px}@media(min-width:600px){.auth-page{margin:35px auto;min-height:calc(100dvh - 70px);border:1px solid #edf0eb;border-radius:20px;padding:40px}.page-content{padding-inline:32px}}
+@font-face {
+  font-family: "Pretendard GOV";
+  src: url("./assets/fonts/PretendardGOV-Regular.subset.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard GOV";
+  src: url("./assets/fonts/PretendardGOV-Medium.subset.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard GOV";
+  src: url("./assets/fonts/PretendardGOV-SemiBold.subset.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Pretendard GOV";
+  src: url("./assets/fonts/PretendardGOV-Bold.subset.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+:root {
+  font-family: "Pretendard GOV", "Malgun Gothic", "Apple SD Gothic Neo", sans-serif;
+  color: #202a23;
+  background: #f7f8f5;
+  font-synthesis: none;
+}
+#root {
+  --primary: var(--krds-color-light-success-60, #267337);
+  --primary-hover: var(--krds-color-light-success-70, #285d33);
+  --primary-pressed: var(--krds-color-light-success-80, #1f4727);
+  --primary-soft: var(--krds-color-light-success-10, #d8eedd);
+  --primary-text: var(--krds-color-light-success-70, #285d33);
+  --text-subtle: var(--krds-light-color-text-subtle, #464c53);
+  --krds-light-color-button-primary-fill: var(--primary);
+  --krds-light-color-button-primary-fill-hover: var(--primary-hover);
+  --krds-light-color-button-primary-fill-pressed: var(--primary-pressed);
+  --krds-light-color-button-secondary-fill: #fff;
+  --krds-light-color-button-secondary-fill-hover: var(--primary-soft);
+  --krds-light-color-button-secondary-border: var(--primary);
+  --krds-light-color-text-primary: var(--primary-text);
+  --krds-light-color-border-primary: var(--primary);
+  --krds-light-color-surface-primary-subtler: var(--primary-soft);
+  --krds-light-color-action-primary: var(--primary);
+  --krds-light-color-action-primary-hover: var(--primary-hover);
+  --krds-light-color-action-primary-pressed: var(--primary-pressed);
+  --krds-light-color-element-primary: var(--primary);
+}
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+}
+button,
+input,
+select {
+  font: inherit;
+}
+button {
+  cursor: pointer;
+}
+button:disabled {
+  cursor: not-allowed;
+  opacity: 0.52;
+}
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+summary:focus-visible {
+  outline: 3px solid #89bca2;
+  outline-offset: 2px;
+}
+h1,
+h2,
+h3,
+p {
+  margin: 0;
+}
+.brand {
+  font-weight: 700;
+  color: #204c36;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+}
+.brand-mark {
+  display: block;
+  width: 30px;
+  height: 25px;
+}
+.auth-page {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding: 34px 24px 28px;
+  max-width: 500px;
+  margin: auto;
+  background: #fff;
+}
+.auth-content {
+  width: 100%;
+}
+.intro {
+  margin: 75px 0 40px;
+}
+.eyebrow {
+  color: var(--primary-text);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: 0.02em;
+}
+.intro h1 {
+  font-size: 30px;
+  line-height: 1.38;
+  letter-spacing: -0.04em;
+  margin: 12px 0;
+  color: #1b2920;
+}
+.intro > p:last-child,
+.page-description {
+  color: var(--text-subtle);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.login-form {
+  display: grid;
+  gap: 10px;
+}
+.login-form label,
+.filter-field label {
+  font-size: 13px;
+  font-weight: 700;
+  margin-top: 10px;
+}
+.login-form input,
+.filter-field select {
+  width: 100%;
+  height: 50px;
+  padding: 0 14px;
+  border: 1px solid #dce4de;
+  border-radius: 10px;
+  background-color: #fff;
+  color: #26352b;
+}
+.password-field {
+  display: flex;
+  position: relative;
+}
+.password-field input {
+  padding-right: 70px;
+}
+.show-button {
+  position: absolute;
+  right: 5px;
+  top: 5px;
+  height: 40px;
+  padding: 0 12px;
+  background: none;
+  border: 0;
+  color: #4b765a;
+  font-size: 13px;
+}
+.primary-button,
+.secondary-button {
+  min-height: 48px;
+  border-radius: 10px;
+  padding: 0 18px;
+  font-weight: 700;
+  border: 1px solid transparent;
+}
+.primary-button {
+  background: #286e49;
+  color: white;
+}
+.login-form > .primary-button {
+  margin-top: 20px;
+  width: 100%;
+}
+.secondary-button {
+  background: #fff;
+  color: #365445;
+  border-color: #dbe5dd;
+}
+.form-error {
+  color: #b23d37;
+  font-size: 13px;
+  line-height: 1.5;
+}
+.auth-footer {
+  font-size: 12px;
+  color: var(--text-subtle);
+  text-align: center;
+  padding-top: 50px;
+}
+.app-shell {
+  max-width: 620px;
+  min-height: 100dvh;
+  margin: auto;
+  background: #f7f8f5;
+}
+.topbar {
+  height: 68px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 22px;
+  background: #fff;
+  border-bottom: 1px solid #edf0eb;
+}
+.text-button {
+  border: 0;
+  background: none;
+  color: var(--text-subtle);
+  font-size: 13px;
+  padding: 8px;
+}
+.page-content {
+  padding: 34px 20px 65px;
+}
+.page-content h1 {
+  font-size: 27px;
+  letter-spacing: -0.04em;
+  margin: 7px 0;
+}
+.filter-panel {
+  margin: 26px 0 34px;
+  background: #fff;
+  border: 1px solid #e8eee7;
+  border-radius: 14px;
+}
+.filter-panel summary {
+  cursor: pointer;
+  padding: 18px;
+  font-size: 14px;
+  font-weight: 700;
+}
+.filter-panel summary span {
+  float: right;
+  color: var(--text-subtle);
+  font-size: 12px;
+  font-weight: 400;
+}
+.filter-panel form {
+  display: grid;
+  gap: 10px;
+  padding: 0 18px 18px;
+}
+.filter-field {
+  display: grid;
+  gap: 8px;
+}
+.filter-actions {
+  display: flex;
+  gap: 8px;
+  margin-top: 10px;
+}
+.filter-actions button {
+  flex: 1;
+}
+.list-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 14px;
+}
+.list-heading h2 {
+  font-size: 18px;
+}
+.list-heading span {
+  font-size: 13px;
+  color: var(--text-subtle);
+}
+.list-heading strong {
+  color: #32784e;
+}
+.card-list {
+  display: grid;
+  gap: 12px;
+}
+.greenhouse-card {
+  background: white;
+  border: 1px solid #e8eee7;
+  border-radius: 15px;
+  padding: 20px;
+}
+.card-title {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #f0f3ef;
+}
+.house-icon {
+  font-family: "Segoe UI Symbol", "Apple Symbols", sans-serif;
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: #edf6ef;
+  color: #4a9164;
+  font-size: 24px;
+}
+.card-title h3 {
+  font-size: 16px;
+}
+.card-title p {
+  font-size: 12px;
+  color: var(--text-subtle);
+  margin-top: 4px;
+}
+.greenhouse-card dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin: 18px 0 0;
+}
+.greenhouse-card dl div {
+  display: grid;
+  gap: 5px;
+}
+.greenhouse-card dt {
+  font-size: 12px;
+  color: var(--text-subtle);
+}
+.greenhouse-card dd {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #3b4b40;
+}
+.status {
+  padding: 35px 15px;
+  text-align: center;
+  background: #fff;
+  border: 1px solid #e8eee7;
+  border-radius: 15px;
+  color: var(--text-subtle);
+  font-size: 14px;
+  line-height: 1.6;
+}
+.status button {
+  margin-top: 14px;
+}
+.notice {
+  font-size: 12px;
+  color: #a05040;
+}
+.pagination {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 18px;
+  margin-top: 22px;
+  font-size: 13px;
+}
+.pagination button {
+  min-height: 40px;
+}
+@media (min-width: 600px) {
+  .auth-page {
+    margin: 35px auto;
+    min-height: calc(100dvh - 70px);
+    border: 1px solid #edf0eb;
+    border-radius: 20px;
+    padding: 40px;
+  }
+  .page-content {
+    padding-inline: 32px;
+  }
+}
+
+/* 모바일 화면에만 적용하는 KRDS 배치 보정 */
+.login-form .login-submit {
+  margin-top: 20px;
+  width: 100%;
+}
+.password-field .show-button {
+  min-width: 60px;
+  z-index: 1;
+}
+.filter-actions .krds-btn {
+  flex: 1;
+}

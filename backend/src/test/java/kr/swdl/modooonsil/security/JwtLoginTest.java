@@ -54,8 +54,8 @@ class JwtLoginTest {
 
     @Test
     void 로그인하면_받은_토큰으로_내_정보를_조회한다() throws Exception {
-        String token = login(PASSWORD).andExpect(status().isOk())
-                .andReturn().getResponse().getHeader(jwtProperties.headerName());
+        String token = login(PASSWORD).andExpect(status().isOk()).andReturn().getResponse()
+                .getHeader(jwtProperties.headerName());
 
         assertThat(token).startsWith(jwtProperties.bearerPrefix());
         mockMvc.perform(get("/api/auth/me").header(jwtProperties.headerName(), token))
@@ -65,12 +65,14 @@ class JwtLoginTest {
     @Test
     void 온실_목록은_로그인_토큰이_있을_때만_조회한다() throws Exception {
         mockMvc.perform(get("/api/greenhouses/page")).andExpect(status().isUnauthorized());
-        String token = login(PASSWORD).andExpect(status().isOk())
-                .andReturn().getResponse().getHeader(jwtProperties.headerName());
+        String token = login(PASSWORD).andExpect(status().isOk()).andReturn().getResponse()
+                .getHeader(jwtProperties.headerName());
         mockMvc.perform(get("/api/greenhouses/page").header(jwtProperties.headerName(), token))
                 .andExpect(status().isOk())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.items").isArray())
-                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath("$.total").value(0));
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .jsonPath("$.items").isArray())
+                .andExpect(org.springframework.test.web.servlet.result.MockMvcResultMatchers
+                        .jsonPath("$.total").value(0));
     }
 
     @Test
@@ -96,17 +98,19 @@ class JwtLoginTest {
 
     @Test
     void 존재하지_않는_회원의_토큰이면_401() throws Exception {
-        expectUnauthorized(token("missing" + username, new Date(System.currentTimeMillis() + 60_000)));
+        expectUnauthorized(
+                token("missing" + username, new Date(System.currentTimeMillis() + 60_000)));
     }
 
     private ResultActions login(String password) throws Exception {
-        return mockMvc.perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON)
-                .content("{\"username\":\"%s\",\"password\":\"%s\"}".formatted(username, password)));
+        return mockMvc
+                .perform(post("/api/auth/login").contentType(MediaType.APPLICATION_JSON).content(
+                        "{\"username\":\"%s\",\"password\":\"%s\"}".formatted(username, password)));
     }
 
     private void expectUnauthorized(String token) throws Exception {
-        mockMvc.perform(get("/api/auth/me").header(jwtProperties.headerName(), jwtProperties.bearerPrefix() + token))
-                .andExpect(status().isUnauthorized());
+        mockMvc.perform(get("/api/auth/me").header(jwtProperties.headerName(),
+                jwtProperties.bearerPrefix() + token)).andExpect(status().isUnauthorized());
     }
 
     private String token(String username, Date expiresAt) {

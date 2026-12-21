@@ -24,33 +24,21 @@ public class MemberService {
 
     public MemberResponse getCurrentMember(Long memberId) {
         Member member = requireMember(memberId);
-        return MemberResponse.builder()
-                .id(member.getMemberId().toString())
-                .username(member.getUsername())
-                .displayName(member.getRepresentativeName())
-                .farmName(member.getFarmName())
-                .certification(member.getCertificationStatus())
-                .businessNumber(member.getFarmBusinessNumber())
-                .email(member.getEmail())
-                .phone(member.getPhoneNumber())
-                .address(member.getFarmAddress())
-                .addressDetail(member.getFarmAddressDetail())
-                .mainCrop(member.getMainCrop())
-                .description(member.getFarmDescription())
-                .createdAt(member.getCreatedAt())
-                .build();
+        return MemberResponse.builder().id(member.getMemberId().toString())
+                .username(member.getUsername()).displayName(member.getRepresentativeName())
+                .farmName(member.getFarmName()).certification(member.getCertificationStatus())
+                .businessNumber(member.getFarmBusinessNumber()).email(member.getEmail())
+                .phone(member.getPhoneNumber()).address(member.getFarmAddress())
+                .addressDetail(member.getFarmAddressDetail()).mainCrop(member.getMainCrop())
+                .description(member.getFarmDescription()).createdAt(member.getCreatedAt()).build();
     }
 
     @Transactional
     public MemberResponse updateFarmProfile(Long memberId, FarmProfileUpdateRequest request) {
-        repository.updateFarmProfile(Member.builder()
-                .memberId(memberId)
-                .farmName(request.getFarmName())
-                .farmAddress(request.getAddress())
-                .farmAddressDetail(request.getAddressDetail())
-                .mainCrop(request.getMainCrop())
-                .farmDescription(request.getDescription())
-                .build());
+        repository.updateFarmProfile(Member.builder().memberId(memberId)
+                .farmName(request.getFarmName()).farmAddress(request.getAddress())
+                .farmAddressDetail(request.getAddressDetail()).mainCrop(request.getMainCrop())
+                .farmDescription(request.getDescription()).build());
         return getCurrentMember(memberId);
     }
 
@@ -59,15 +47,13 @@ public class MemberService {
         Member current = requireMember(memberId);
         String requestedEmail = request.getEmail();
         String email = requestedEmail == null || requestedEmail.isBlank() ? null : requestedEmail;
-        if (email != null && !email.equalsIgnoreCase(current.getEmail()) && repository.existsByEmail(email)) {
+        if (email != null && !email.equalsIgnoreCase(current.getEmail())
+                && repository.existsByEmail(email)) {
             throw new DuplicateKeyException("이미 사용 중인 이메일입니다.");
         }
-        repository.updateMemberProfile(Member.builder()
-                .memberId(memberId)
-                .representativeName(request.getDisplayName())
-                .email(email)
-                .phoneNumber(request.getPhone())
-                .build());
+        repository.updateMemberProfile(
+                Member.builder().memberId(memberId).representativeName(request.getDisplayName())
+                        .email(email).phoneNumber(request.getPhone()).build());
         return getCurrentMember(memberId);
     }
 
@@ -76,7 +62,8 @@ public class MemberService {
         String number = businessNumber.strip();
         repository.requestCertification(memberId, number);
         MemberResponse member = getCurrentMember(memberId);
-        if (!"인증 대기중".equals(member.getCertification()) || !number.equals(member.getBusinessNumber())) {
+        if (!"인증 대기중".equals(member.getCertification())
+                || !number.equals(member.getBusinessNumber())) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "이미 신청했거나 인증된 회원입니다.");
         }
         return member;
@@ -101,19 +88,14 @@ public class MemberService {
             throw new DuplicateKeyException("이미 사용 중인 아이디 또는 이메일입니다.");
         }
         String businessNumber = request.getBusinessNumber();
-        Member member = Member.builder()
-                .farmName(request.getFarmName())
-                .representativeName(request.getDisplayName())
-                .username(request.getUsername())
-                .password(passwordEncoder.encode(request.getPassword()))
-                .email(request.getEmail())
-                .phoneNumber(request.getPhone())
-                .farmAddress(request.getAddress())
-                .farmAddressDetail(request.getAddressDetail())
-                .mainCrop(request.getMainCrop())
-                .farmDescription(request.getDescription())
-                .farmBusinessNumber(businessNumber)
-                .certificationStatus(businessNumber == null || businessNumber.isBlank() ? "미인증" : "인증 대기중")
+        Member member = Member.builder().farmName(request.getFarmName())
+                .representativeName(request.getDisplayName()).username(request.getUsername())
+                .password(passwordEncoder.encode(request.getPassword())).email(request.getEmail())
+                .phoneNumber(request.getPhone()).farmAddress(request.getAddress())
+                .farmAddressDetail(request.getAddressDetail()).mainCrop(request.getMainCrop())
+                .farmDescription(request.getDescription()).farmBusinessNumber(businessNumber)
+                .certificationStatus(
+                        businessNumber == null || businessNumber.isBlank() ? "미인증" : "인증 대기중")
                 .build();
         repository.addMember(member);
     }

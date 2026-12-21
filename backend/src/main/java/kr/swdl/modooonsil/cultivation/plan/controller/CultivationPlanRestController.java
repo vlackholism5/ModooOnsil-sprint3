@@ -23,7 +23,17 @@ import org.springframework.http.ProblemDetail;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.validation.annotation.Validated;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.ModelAttribute;
+import org.springframework.web.bind.annotation.PatchMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.server.ResponseStatusException;
 
 import java.util.List;
@@ -37,12 +47,12 @@ public class CultivationPlanRestController {
     private final CultivationPlanService planService;
 
     /*
-     * 1. 작기 목록 조회
-     * GET /api/cultivation-plans
+     * 1. 작기 목록 조회 GET /api/cultivation-plans
      */
     @GetMapping
-    public ResponseEntity<List<FindAllCultivationPlanVO>> findAll(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                                  @ModelAttribute FindAllCultivationPlanRequest request) {
+    public ResponseEntity<List<FindAllCultivationPlanVO>> findAll(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @ModelAttribute FindAllCultivationPlanRequest request) {
         return ResponseEntity.ok(planService.findAll(searchCondition(userDetails, request)));
     }
 
@@ -52,28 +62,25 @@ public class CultivationPlanRestController {
             @ModelAttribute FindAllCultivationPlanRequest request,
             @RequestParam(defaultValue = "1") int page,
             @RequestParam(defaultValue = "5") int size) {
-        return planService.findPage(searchCondition(userDetails, request), new PageRequest(page, size));
+        return planService.findPage(searchCondition(userDetails, request),
+                new PageRequest(page, size));
     }
 
     private FindAllCultivationPlanVO searchCondition(CustomUserDetails userDetails,
-                                                    FindAllCultivationPlanRequest request) {
-        return FindAllCultivationPlanVO.builder()
-                .memberId(requireMemberId(userDetails))
-                .planName(request.getPlanName())
-                .greenhouseName(request.getGreenhouseName())
-                .cropName(request.getCropName())
-                .varietyName(request.getVarietyName())
-                .planStatus(request.getPlanStatus())
-                .build();
+            FindAllCultivationPlanRequest request) {
+        return FindAllCultivationPlanVO.builder().memberId(requireMemberId(userDetails))
+                .planName(request.getPlanName()).greenhouseName(request.getGreenhouseName())
+                .cropName(request.getCropName()).varietyName(request.getVarietyName())
+                .planStatus(request.getPlanStatus()).build();
     }
 
     /*
-     * 2. 작기 상세 조회
-     * GET /api/cultivation-plans/{planId}
+     * 2. 작기 상세 조회 GET /api/cultivation-plans/{planId}
      */
     @GetMapping("/{planId}")
-    public ResponseEntity<FindCultivationPlanDetailVO> findByPlanId(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                                    @PathVariable @Positive Long planId) {
+    public ResponseEntity<FindCultivationPlanDetailVO> findByPlanId(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable @Positive Long planId) {
         Long memberId = requireMemberId(userDetails);
 
         FindCultivationPlanDetailVO result = planService.findByMemberIdAndPlanId(memberId, planId);
@@ -82,43 +89,41 @@ public class CultivationPlanRestController {
     }
 
     /*
-     * 3. 작기 생성
-     * POST /api/cultivation-plans
+     * 3. 작기 생성 POST /api/cultivation-plans
      */
     @PostMapping
-    public ResponseEntity<FindCultivationPlanDetailVO> addCultivationPlan(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                                          @Valid @RequestBody CreateCultivationPlanRequest request) {
+    public ResponseEntity<FindCultivationPlanDetailVO> addCultivationPlan(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Valid @RequestBody CreateCultivationPlanRequest request) {
         Long memberId = requireMemberId(userDetails);
 
-        CultivationPlan newPlan = CultivationPlan.builder().memberId(memberId).planName(request.getPlanName())
-                                                 .greenhouseId(request.getGreenhouseId())
-                                                 .standardId(request.getStandardId())
-                                                 .plannedStartDate(request.getPlannedStartDate())
-                                                 .plannedEndDate(request.getPlannedEndDate()).build();
+        CultivationPlan newPlan = CultivationPlan.builder().memberId(memberId)
+                .planName(request.getPlanName()).greenhouseId(request.getGreenhouseId())
+                .standardId(request.getStandardId()).plannedStartDate(request.getPlannedStartDate())
+                .plannedEndDate(request.getPlannedEndDate()).build();
 
         Long planId = planService.addCultivationPlan(newPlan);
 
         FindCultivationPlanDetailVO result = planService.findByMemberIdAndPlanId(memberId, planId);
-        
+
         return ResponseEntity.ok().body(result);
     }
 
     /*
-     * 4. 작기 정보 변경
-     * PATCH /api/cultivation-plans/{planId}
+     * 4. 작기 정보 변경 PATCH /api/cultivation-plans/{planId}
      */
     @PatchMapping("/{planId}")
-    public ResponseEntity<FindCultivationPlanDetailVO> updateCultivationPlan(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                                             @PathVariable @Positive Long planId,
-                                                                             @Valid @RequestBody UpdateCultivationPlanRequest request) {
+    public ResponseEntity<FindCultivationPlanDetailVO> updateCultivationPlan(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable @Positive Long planId,
+            @Valid @RequestBody UpdateCultivationPlanRequest request) {
         Long memberId = requireMemberId(userDetails);
 
-        UpdateCultivationPlan updatePlan = UpdateCultivationPlan.builder().memberId(memberId).planId(planId)
-                                                                .planName(request.getPlanName())
-                                                                .greenhouseId(request.getGreenhouseId())
-                                                                .standardId(request.getStandardId())
-                                                                .plannedStartDate(request.getPlannedStartDate())
-                                                                .plannedEndDate(request.getPlannedEndDate()).build();
+        UpdateCultivationPlan updatePlan = UpdateCultivationPlan.builder().memberId(memberId)
+                .planId(planId).planName(request.getPlanName())
+                .greenhouseId(request.getGreenhouseId()).standardId(request.getStandardId())
+                .plannedStartDate(request.getPlannedStartDate())
+                .plannedEndDate(request.getPlannedEndDate()).build();
 
         planService.updateCultivationPlan(updatePlan);
 
@@ -128,11 +133,12 @@ public class CultivationPlanRestController {
     }
 
     /*
-     * 5. 작기 시작
-     * POST /api/cultivation-plans/{planId}/start
+     * 5. 작기 시작 POST /api/cultivation-plans/{planId}/start
      */
     @PostMapping("/{planId}/start")
-    public ResponseEntity<FindCultivationPlanDetailVO> startCultivationPlan(@AuthenticationPrincipal CustomUserDetails userDetails, @PathVariable @Positive Long planId) {
+    public ResponseEntity<FindCultivationPlanDetailVO> startCultivationPlan(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable @Positive Long planId) {
         Long memberId = requireMemberId(userDetails);
 
         planService.updateCultivationPlanStart(memberId, planId);
@@ -143,17 +149,17 @@ public class CultivationPlanRestController {
     }
 
     /*
-     * 6. 작기 종료
-     * POST /api/cultivation-plans/{planId}/end
+     * 6. 작기 종료 POST /api/cultivation-plans/{planId}/end
      */
     @PostMapping("/{planId}/end")
-    public ResponseEntity<FindCultivationPlanDetailVO> endCultivationPlan(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                                          @PathVariable @Positive Long planId,
-                                                                          @Valid @RequestBody EndCultivationPlanRequest request) {
+    public ResponseEntity<FindCultivationPlanDetailVO> endCultivationPlan(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable @Positive Long planId,
+            @Valid @RequestBody EndCultivationPlanRequest request) {
         Long memberId = requireMemberId(userDetails);
 
         CultivationPlan endPlan = CultivationPlan.builder().memberId(memberId).planId(planId)
-                                                 .endReason(request.getEndReason()).build();
+                .endReason(request.getEndReason()).build();
 
         planService.updateCultivationPlanEnd(endPlan);
 
@@ -163,12 +169,12 @@ public class CultivationPlanRestController {
     }
 
     /*
-     * 7. 작기 논리 삭제
-     * DELETE /api/cultivation-plans/{planId}
+     * 7. 작기 논리 삭제 DELETE /api/cultivation-plans/{planId}
      */
     @DeleteMapping("/{planId}")
-    public ResponseEntity<Void> deleteCultivationPlan(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                                      @PathVariable @Positive Long planId) {
+    public ResponseEntity<Void> deleteCultivationPlan(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @PathVariable @Positive Long planId) {
         Long memberId = requireMemberId(userDetails);
 
         planService.deleteCultivationPlan(memberId, planId);

@@ -27,13 +27,14 @@ public class MemberRestController {
     private final MemberService memberService;
 
     @GetMapping("/api/auth/me")
-    public ResponseEntity<MemberResponse> currentMember(@AuthenticationPrincipal CustomUserDetails userDetails) {
+    public ResponseEntity<MemberResponse> currentMember(
+            @AuthenticationPrincipal CustomUserDetails userDetails) {
         return ResponseEntity.ok(memberService.getCurrentMember(requireMemberId(userDetails)));
     }
 
     @GetMapping("/api/members/availability")
     public ResponseEntity<Boolean> availability(@RequestParam(required = false) String username,
-                                                @RequestParam(required = false) String email) {
+            @RequestParam(required = false) String email) {
         return ResponseEntity.ok(memberService.isAvailable(username, email));
     }
 
@@ -41,26 +42,30 @@ public class MemberRestController {
     public ResponseEntity<MemberResponse> updateFarmProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody FarmProfileUpdateRequest request) {
-        return ResponseEntity.ok(memberService.updateFarmProfile(requireMemberId(userDetails), request));
+        return ResponseEntity
+                .ok(memberService.updateFarmProfile(requireMemberId(userDetails), request));
     }
 
     @PutMapping("/api/auth/me/profile")
     public ResponseEntity<MemberResponse> updateMemberProfile(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody MemberProfileUpdateRequest request) {
-        return ResponseEntity.ok(memberService.updateMemberProfile(requireMemberId(userDetails), request));
+        return ResponseEntity
+                .ok(memberService.updateMemberProfile(requireMemberId(userDetails), request));
     }
 
     @PutMapping("/api/auth/me/certification")
     public ResponseEntity<MemberResponse> requestCertification(
             @AuthenticationPrincipal CustomUserDetails userDetails,
             @Valid @RequestBody CertificationRequest request) {
-        return ResponseEntity.ok(memberService.requestCertification(requireMemberId(userDetails), request.getBusinessNumber()));
+        return ResponseEntity.ok(memberService.requestCertification(requireMemberId(userDetails),
+                request.getBusinessNumber()));
     }
 
     @PostMapping("/api/auth/password")
-    public ResponseEntity<Void> changePassword(@AuthenticationPrincipal CustomUserDetails userDetails,
-                                               @Valid @RequestBody MemberPasswordChangeRequest request) {
+    public ResponseEntity<Void> changePassword(
+            @AuthenticationPrincipal CustomUserDetails userDetails,
+            @Valid @RequestBody MemberPasswordChangeRequest request) {
         if (!memberService.changePassword(requireMemberId(userDetails), request)) {
             throw new ResponseStatusException(HttpStatus.CONFLICT, "현재 비밀번호가 일치하지 않습니다.");
         }

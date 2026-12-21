@@ -11,7 +11,7 @@ public interface MemberRepository {
     Member findActiveMemberByUsername(String username);
 
     int updatePassword(@Param("memberId") Long memberId, @Param("oldHash") String oldHash,
-                       @Param("newHash") String newHash);
+            @Param("newHash") String newHash);
 
     boolean existsByUsername(String username);
 
@@ -23,5 +23,6 @@ public interface MemberRepository {
 
     void updateFarmProfile(Member member);
     void updateMemberProfile(Member member);
-    void requestCertification(@Param("memberId") Long memberId, @Param("businessNumber") String businessNumber);
+    void requestCertification(@Param("memberId") Long memberId,
+            @Param("businessNumber") String businessNumber);
 }
