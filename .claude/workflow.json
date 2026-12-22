@@ -27,7 +27,9 @@
     "scope": "하네스 세팅의 설계 방식·판단 근거는 전부 여기. 저장소에 설계 문서를 만들지 않는다.",
     "spaceId": "2523138",
     "homeId": "2523310",
-    "designRecord": "2621442 하네스 설계 결정 기록 (2026-12-22)"
+    "designRecord": "2621442 하네스 설계 결정 기록 (2026-12-22)",
+    "requirementDatabase": "2654210 요구사항 참조표 (73건) — 제안서 목차·기술 쪽수·배점 소유",
+    "ownership": "정적 참조(목차·쪽수·배점·담당 권장)는 Confluence DB, 변하는 상태는 Jira. 같은 열을 양쪽에 두지 않는다."
   },
   "git": {
     "repo": "vlackholism5/ModooOnsil-sprint3",
