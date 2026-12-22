@@ -10,6 +10,51 @@ import sys
 
 ROLES = json.loads(pathlib.Path(__file__).with_name("roles.json").read_text(encoding="utf-8"))
 STATES = ("started", "blocked", "review", "passed", "failed", "handed-off")
+CONFIG_RELATIVE = pathlib.PurePosixPath(".claude/workflow.json")
+
+
+def load_config(root):
+    """Read branch conventions from the repository's single source of truth.
+
+    The harness must not carry its own copy of the branch pattern. A tool that
+    falls back to a built-in default when the file is absent is how the rule
+    silently forks: people read the document, tools follow the code, and the two
+    drift apart. So a missing or unusable config is an error, not a default.
+    """
+    path = pathlib.Path(root).joinpath(*CONFIG_RELATIVE.parts)
+    try:
+        config = json.loads(path.read_text(encoding="utf-8"))
+    except FileNotFoundError:
+        raise ValueError(f"{CONFIG_RELATIVE} is missing; the harness does not guess branch conventions")
+    except json.JSONDecodeError as error:
+        raise ValueError(f"{CONFIG_RELATIVE} is not valid JSON: {error}")
+    for section, key in (("git", "branchPattern"), ("roles", None)):
+        if not isinstance(config.get(section), dict):
+            raise ValueError(f'{CONFIG_RELATIVE} has no "{section}" section')
+        if key and key not in config[section]:
+            raise ValueError(f'{CONFIG_RELATIVE} has no "{section}.{key}"')
+    return config
+
+
+def branch_name(config, issue, role):
+    """Build the role branch name from the configured pattern, then check it against the rules."""
+    settings = config["git"]
+    try:
+        prefix = config["roles"][role]["prefix"]
+    except KeyError:
+        raise ValueError(f'{CONFIG_RELATIVE} has no "roles.{role}.prefix"')
+    allowed = settings.get("commitPrefixes")
+    if allowed and prefix not in allowed:
+        raise ValueError(f'Role "{role}" maps to prefix "{prefix}", which is not in git.commitPrefixes')
+    try:
+        name = settings["branchPattern"].format(prefix=prefix, number=issue, slug=role)
+    except KeyError as error:
+        raise ValueError(f"git.branchPattern uses an unknown placeholder {error}")
+    if settings.get("forbidSlashInBranch") and "/" in name:
+        raise ValueError(f'Branch "{name}" contains "/", which git.forbidSlashInBranch disallows')
+    if settings.get("requireIdentifier") and str(issue) not in name:
+        raise ValueError(f'Branch "{name}" does not carry the issue identifier')
+    return name
 
 
 def git(*args, cwd=None):
@@ -23,7 +68,8 @@ def task_path(root, issue, role):
     return common / "modoo-harness" / f"{issue}-{role}"
 
 
-def prepare(root, issue, role, base, allow_dirty):
+def prepare(root, issue, role, base, allow_dirty, config=None):
+    config = load_config(root) if config is None else config
     if git("status", "--porcelain", cwd=root) and not allow_dirty:
         raise ValueError("Working tree is dirty; review and commit a baseline, or explicitly use --allow-dirty-base")
     if not re.fullmatch(r"[0-9a-fA-F]{7,64}", base):
@@ -31,7 +77,7 @@ def prepare(root, issue, role, base, allow_dirty):
     commit = git("rev-parse", "--verify", f"{base}^{{commit}}", cwd=root)
     directory = task_path(root, issue, role)
     directory.mkdir(parents=True, exist_ok=False)
-    branch = f"codex/issue-{issue}-{role}"
+    branch = branch_name(config, issue, role)
     worktree = root.parent / f"{root.name}-worktrees" / f"{issue}-{role}"
     try:
         worktree.parent.mkdir(parents=True, exist_ok=True)
