@@ -46,9 +46,9 @@
     "deploy": {"trigger": "없음 (개인 검증용, 운영 배포 없음)"}
   },
   "constraints": {
-    "snapshotBranch": "codex/issue-3-local-baseline (8153719) — worktree 기준 SHA이므로 이력을 고치지 않는다",
-    "harnessSourceOfTruth": "codex/issue-17-harness (e377008, PR #18)",
-    "legacyBranchPattern": "codex/* 는 과거 패턴. 기존 브랜치는 유지하되 신규 생성은 branchPattern 을 따른다",
+    "snapshotBranch": "chore_issue-3-baseline (8153719) — worktree 기준 SHA이므로 이력을 고치지 않는다",
+    "harnessSourceOfTruth": "test_issue-17-harness (PR #20)",
+    "legacyBranchPattern": "codex/* 패턴은 폐기했다. codex/sprint3 만 통합 브랜치로 남으며 git.baseBranch 가 그 값이다",
     "upstreamBoundary": "팀 저장소·공유 DB에 쓰지 않는다"
   }
 }
