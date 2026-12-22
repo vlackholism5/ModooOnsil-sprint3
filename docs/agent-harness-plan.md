@@ -35,3 +35,7 @@
 ## 평가 지표
 
 이슈별 수용 기준 충족, API 계약 불일치와 테스트 회귀 건수, 재현 가능한 실행 결과, 미해결 항목의 명시 여부를 점검한다. 에이전트 수나 작업 속도만으로 품질을 판단하지 않는다.
+
+## 고도화 설계 및 실행 도구
+
+개인 이슈 #17에서 [운영 설계](harness-v2-operating-model.md), [Hermes 및 해외 사례 조사](hermes-harness-research.md), [역할별 worktree 및 로그 사용법](../harness/README.md)을 관리한다. 새로운 실행 도구는 별도 Actions 워크플로에서 검증한다. 기존 제품 CI와 실제 Hermes 설치는 별도 상태로 관리한다.

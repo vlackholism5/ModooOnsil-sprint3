@@ -1,0 +1,6 @@
+{
+  "planning": {"label": "role:planning-design", "write": ["docs/", "diagrams/"], "output": "Approved requirements and acceptance criteria, designs and unresolved decisions"},
+  "frontend": {"label": "role:frontend", "write": ["frontend/"], "output": "React, KRDS and TypeScript implementation with validation evidence"},
+  "backend": {"label": "role:backend", "write": ["backend/"], "output": "API, database migration and JUnit verification evidence"},
+  "qa": {"label": "role:qa-cicd", "write": [".github/", "harness/"], "output": "Independent review, test evidence and CI improvements"}
+}

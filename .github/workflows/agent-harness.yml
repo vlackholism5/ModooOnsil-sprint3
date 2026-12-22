@@ -1,0 +1,44 @@
+name: Agent harness
+
+on:
+  pull_request:
+  push:
+  workflow_dispatch:
+
+concurrency:
+  group: agent-harness-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  harness:
+    name: Agent harness contract
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v7
+      - name: Verify local agent tooling
+        run: python3 -m unittest discover -s harness -p 'test_*.py'
+      - name: Record CI evidence
+        if: always()
+        env:
+          CHECK_STATUS: ${{ job.status }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          COMMIT_SHA: ${{ github.sha }}
+        run: |
+          {
+            printf '## Agent harness verification\n\n'
+            printf -- '- Commit: `%s`\n' "$COMMIT_SHA"
+            printf -- '- Harness check: %s\n' "$CHECK_STATUS"
+            printf -- '- Run: %s\n' "$RUN_URL"
+            printf '\nBackend and frontend checks have separate job results. Local agent transcripts are not uploaded.\n'
+          } | tee -a "$GITHUB_STEP_SUMMARY" > harness-verification.md
+      - name: Upload harness verification
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: harness-verification
+          path: harness-verification.md
+          retention-days: 30
